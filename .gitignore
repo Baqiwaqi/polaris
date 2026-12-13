@@ -1,0 +1,45 @@
+# Dependencies and generated caches
+node_modules/
+.npm/
+.cache/
+dist/
+*.tsbuildinfo
+*.log
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.json
+*.local.md
+
+# Editors, local tools and OS metadata
+.idea/
+.vscode/
+.taste-skill/
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Keep personal designs and exports local. Only the two public examples ship.
+/ontwerpen/*
+!/ontwerpen/crm.json
+!/ontwerpen/functiekaart.json
+/exports/
+/privé/
+/private/
+
+# index.html is the standalone app and is intentionally versioned.

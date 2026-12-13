@@ -1,0 +1,223 @@
+{
+  "id": "crm",
+  "name": "CRM-platform",
+  "suggestions": true,
+  "features": [
+    {
+      "id": "contact",
+      "name": "Contacten",
+      "group": "Relatiebeheer",
+      "icon": "contact",
+      "x": -286,
+      "y": -205,
+      "purpose": "Leg per klant de contactpersonen, hun rol en hun bereikbaarheid vast.",
+      "component": "Adresboek",
+      "data": "contactpersoon, e-mailadres",
+      "contract": "GET /klanten/{id}/contacten"
+    },
+    {
+      "id": "box",
+      "name": "Producten",
+      "group": "Verkoop",
+      "icon": "box",
+      "x": 0,
+      "y": -262,
+      "purpose": "Beheer het aanbod en de actuele verkoopprijzen voor nieuwe offertes.",
+      "component": "Catalogus",
+      "data": "product, prijs, btw-tarief",
+      "contract": "GET /producten/{id}"
+    },
+    {
+      "id": "payment",
+      "name": "Betalingen",
+      "group": "Financiën",
+      "icon": "payment",
+      "x": 286,
+      "y": -205,
+      "purpose": "Verwerk volledige en gedeeltelijke betalingen en bereken het openstaande bedrag.",
+      "component": "Betaalregister",
+      "data": "betaling, factuurnummer, restbedrag",
+      "contract": "POST /betalingen"
+    },
+    {
+      "id": "people",
+      "name": "Klanten",
+      "group": "Relatiebeheer",
+      "icon": "people",
+      "x": -358,
+      "y": 0,
+      "purpose": "Beheer bedrijfsgegevens en bekijk alle contacten en activiteiten van een klant.",
+      "component": "Klantregister",
+      "data": "klant, factuuradres, klantnummer",
+      "contract": "GET /klanten/{id}"
+    },
+    {
+      "id": "quote",
+      "name": "Offertes",
+      "group": "Verkoop",
+      "icon": "quote",
+      "x": 0,
+      "y": 0,
+      "purpose": "Maak en verstuur offertes en volg per klant of de offerte is geaccepteerd of afgewezen.",
+      "component": "Offerteservice",
+      "data": "klant, product, offerte, offertebedrag",
+      "contract": "POST /offertes/{id}/accepteren"
+    },
+    {
+      "id": "receipt",
+      "name": "Facturen",
+      "group": "Financiën",
+      "icon": "receipt",
+      "x": 358,
+      "y": 0,
+      "purpose": "Maak facturen aan vanuit geaccepteerde offertes en houd vervaldata en openstaande bedragen bij.",
+      "component": "Facturatie",
+      "data": "offerte, factuurnummer, vervaldatum",
+      "contract": "POST /facturen"
+    },
+    {
+      "id": "task",
+      "name": "Taken",
+      "group": "Planning",
+      "icon": "task",
+      "x": -286,
+      "y": 205,
+      "purpose": "Plan een opvolgactie bij een klant en wijs deze toe aan een medewerker.",
+      "component": "Takenbeheer",
+      "data": "taak, medewerker, deadline",
+      "contract": "POST /taken"
+    },
+    {
+      "id": "mail",
+      "name": "E-mail",
+      "group": "Communicatie",
+      "icon": "mail",
+      "x": 0,
+      "y": 262,
+      "purpose": "Verstuur berichten met bijlagen en bewaar per bericht of het is afgeleverd.",
+      "component": "Mailservice",
+      "data": "e-mailadres, bericht, bijlage",
+      "contract": "BerichtKlaargezet"
+    },
+    {
+      "id": "bell",
+      "name": "Herinneringen",
+      "group": "Financiën",
+      "icon": "bell",
+      "x": 286,
+      "y": 205,
+      "purpose": "Stuur een herinnering voor een vervallen factuur waarvan het saldo nog openstaat.",
+      "component": "Planning",
+      "data": "vervaldatum, bericht, herinneringsdatum",
+      "contract": "FactuurVervallen"
+    }
+  ],
+  "links": [
+    {
+      "id": "people-quote",
+      "from": "people",
+      "to": "quote",
+      "label": "klantgegevens",
+      "note": "Neem de klantgegevens over bij het opstellen van de offerte.",
+      "kind": "direct"
+    },
+    {
+      "id": "box-quote",
+      "from": "box",
+      "to": "quote",
+      "label": "productprijzen",
+      "note": "Neem de productprijs over op het moment van toevoegen.",
+      "kind": "direct"
+    },
+    {
+      "id": "quote-receipt",
+      "from": "quote",
+      "to": "receipt",
+      "label": "na akkoord",
+      "note": "Maak bij acceptatie van de offerte een conceptfactuur aan.",
+      "kind": "direct"
+    },
+    {
+      "id": "quote-mail",
+      "from": "quote",
+      "to": "mail",
+      "label": "verzending",
+      "note": "Zet de offerte klaar als bijlage. Verzending mag later plaatsvinden.",
+      "kind": "loose"
+    },
+    {
+      "id": "people-contact",
+      "from": "people",
+      "to": "contact",
+      "label": "contactlijst",
+      "note": "Toon de contactpersonen die bij deze klant horen.",
+      "kind": "direct"
+    },
+    {
+      "id": "people-task",
+      "from": "people",
+      "to": "task",
+      "label": "opvolging",
+      "note": "Bij een nieuwe klant kan een opvolgtaak worden ingepland.",
+      "kind": "loose"
+    },
+    {
+      "id": "receipt-payment",
+      "from": "receipt",
+      "to": "payment",
+      "label": "boeking",
+      "note": "Boek een ontvangen betaling op een bestaande factuur.",
+      "kind": "direct"
+    },
+    {
+      "id": "receipt-bell",
+      "from": "receipt",
+      "to": "bell",
+      "label": "na vervaldatum",
+      "note": "Plan een controle na de vervaldatum.",
+      "kind": "loose"
+    },
+    {
+      "id": "bell-mail",
+      "from": "bell",
+      "to": "mail",
+      "label": "verzending",
+      "note": "Verstuur de herinnering naar het factuuradres van de klant.",
+      "kind": "loose"
+    }
+  ],
+  "questions": [
+    {
+      "id": "accept",
+      "owner": "quote",
+      "other": "receipt",
+      "link": "quote-receipt",
+      "text": "Moet een geaccepteerde offerte direct een factuur aanmaken?",
+      "reason": "Soms wil je pas factureren na levering. Mag de klant de offerte ook accepteren als facturatie tijdelijk niet beschikbaar is?"
+    },
+    {
+      "id": "price",
+      "owner": "quote",
+      "other": "box",
+      "link": "box-quote",
+      "text": "Wat gebeurt er met een verstuurde offerte als de productprijs wijzigt?",
+      "reason": "Bepaal of de prijs op een offerteregel vaststaat en wanneer een nieuwe versie nodig is."
+    },
+    {
+      "id": "customer",
+      "owner": "people",
+      "other": "quote",
+      "link": "people-quote",
+      "text": "Moet een adreswijziging ook zichtbaar worden op bestaande offertes?",
+      "reason": "Klanten en Offertes delen klantgegevens. Bepaal welke gegevens de offerte zelf bewaart."
+    },
+    {
+      "id": "invoice",
+      "owner": "receipt",
+      "other": "payment",
+      "link": "receipt-payment",
+      "text": "Mag een factuur als betaald gelden na een deelbetaling?",
+      "reason": "Leg vast wanneer het openstaande bedrag opnieuw wordt berekend."
+    }
+  ]
+}
