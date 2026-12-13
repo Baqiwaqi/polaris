@@ -1,0 +1,231 @@
+{
+  "id": "polaris",
+  "name": "Polaris",
+  "suggestions": false,
+  "features": [
+    {
+      "id": "map",
+      "name": "Mind map",
+      "group": "Explore",
+      "icon": "globe",
+      "x": 0,
+      "y": 0,
+      "purpose": "See how features fit together. Drag a card to move it and select a feature to inspect its behavior.",
+      "component": "Canvas",
+      "data": "features, links, positions",
+      "contract": "select(id), move(id, point)",
+      "sources": [
+        "src/Map.tsx#Canvas",
+        "src/geometry.ts#curve",
+        "src/App.tsx#App"
+      ],
+      "implementation": "Canvas converts stored positions into screen coordinates. While dragging, it uses a temporary position. Releasing a card commits the new position through move. Zooming leaves the saved design unchanged."
+    },
+    {
+      "id": "features",
+      "name": "Features",
+      "group": "Design",
+      "icon": "folder",
+      "x": -350,
+      "y": 0,
+      "purpose": "Describe what a feature does and record where to find its implementation.",
+      "component": "FeatureEditor",
+      "data": "feature, module, source references",
+      "contract": "save(project, message, id)",
+      "sources": [
+        "src/forms.tsx#FeatureEditor",
+        "src/model.ts#replace",
+        "src/views.tsx#Detail"
+      ],
+      "implementation": "FeatureEditor edits a local copy. When you apply changes, replace updates the feature with the same ID. New features get a new ID, so renaming a feature preserves its links."
+    },
+    {
+      "id": "links",
+      "name": "Links",
+      "group": "Design",
+      "icon": "gear",
+      "x": 350,
+      "y": 0,
+      "purpose": "Choose which features work together, in which direction and whether the next step can wait.",
+      "component": "LinkEditor",
+      "data": "feature ID, direction, link",
+      "contract": "between(project, from, to)",
+      "sources": [
+        "src/forms.tsx#LinkEditor",
+        "src/model.ts#between",
+        "src/model.ts#removeLink"
+      ],
+      "implementation": "The arrow points in one direction. The between function checks for links in both directions, so a pair of features can have only one link."
+    },
+    {
+      "id": "questions",
+      "name": "Questions",
+      "group": "Review",
+      "icon": "task",
+      "x": 280,
+      "y": -215,
+      "purpose": "Ask a question about a feature or link. Optionally enable suggested questions.",
+      "component": "QuestionsView",
+      "data": "questions, features, links",
+      "contract": "questionsFor(project)",
+      "sources": [
+        "src/forms.tsx#QuestionEditor",
+        "src/model.ts#questionsFor",
+        "src/views.tsx#QuestionsView"
+      ],
+      "implementation": "Each manual question belongs to a feature. A question about a link also references the other feature. Polaris computes suggestions for display and saves them only when you record a decision."
+    },
+    {
+      "id": "decisions",
+      "name": "Decisions",
+      "group": "Review",
+      "icon": "quote",
+      "x": -280,
+      "y": -215,
+      "purpose": "Record a decision and explain the trade-offs. Update the link at the same time if needed.",
+      "component": "DecisionEditor",
+      "data": "question, answer, link",
+      "contract": "recordDecision(project, question, answer, action)",
+      "sources": [
+        "src/forms.tsx#DecisionEditor",
+        "src/model.ts#recordDecision",
+        "tests/model.test.ts"
+      ],
+      "implementation": "The recordDecision function returns one updated project. You can undo both the answer and any link changes in one step."
+    },
+    {
+      "id": "project",
+      "name": "Project",
+      "group": "Manage",
+      "icon": "building",
+      "x": 0,
+      "y": 220,
+      "purpose": "Edit a design, switch between open projects and undo changes.",
+      "component": "App",
+      "data": "project, history",
+      "contract": "commit, undo, redo",
+      "sources": [
+        "src/App.tsx#App",
+        "src/documents.ts#useDocuments"
+      ],
+      "implementation": "Applying an edit updates the open design and adds the previous version to its undo history. Save writes the current design to the file."
+    },
+    {
+      "id": "files",
+      "name": "JSON files",
+      "group": "Manage",
+      "icon": "receipt",
+      "x": -350,
+      "y": 220,
+      "purpose": "Open a design from the repository and save changes to the same file.",
+      "component": "useDocuments",
+      "data": "project, JSON file",
+      "contract": "readProject, writeProject",
+      "sources": [
+        "src/documents.ts#useDocuments",
+        "src/files.ts#writeProject",
+        "src/model.ts#validateProject"
+      ],
+      "implementation": "When a file opens, Polaris keeps the original text. Before writing, it compares that text with the file on disk. A difference stops the save so you can choose which version to keep."
+    },
+    {
+      "id": "export",
+      "name": "Documentation",
+      "group": "Manage",
+      "icon": "box",
+      "x": 350,
+      "y": 220,
+      "purpose": "Read the functional design, decisions and source references in one Markdown document.",
+      "component": "markdown",
+      "data": "project, source references",
+      "contract": "markdown(project)",
+      "sources": [
+        "src/model.ts#markdown",
+        "src/documents.ts#download"
+      ],
+      "implementation": "The export includes unsaved changes and groups outgoing links by feature. Polaris downloads the document as a separate file."
+    }
+  ],
+  "links": [
+    {
+      "id": "features-map",
+      "from": "features",
+      "to": "map",
+      "kind": "direct",
+      "label": "card",
+      "note": "The map displays the updated feature after you apply changes."
+    },
+    {
+      "id": "map-links",
+      "from": "map",
+      "to": "links",
+      "kind": "direct",
+      "label": "selection",
+      "note": "Choose two features to create a link or open the existing one."
+    },
+    {
+      "id": "links-questions",
+      "from": "links",
+      "to": "questions",
+      "kind": "loose",
+      "label": "context",
+      "note": "You can ask a question about this link later."
+    },
+    {
+      "id": "questions-decisions",
+      "from": "questions",
+      "to": "decisions",
+      "kind": "loose",
+      "label": "review",
+      "note": "A question stays open until you record a decision."
+    },
+    {
+      "id": "decisions-features",
+      "from": "decisions",
+      "to": "features",
+      "kind": "direct",
+      "label": "answer",
+      "note": "The feature panel shows the decision under the feature that owns the question."
+    },
+    {
+      "id": "map-project",
+      "from": "map",
+      "to": "project",
+      "kind": "direct",
+      "label": "position",
+      "note": "Releasing a card updates its position in the design."
+    },
+    {
+      "id": "project-files",
+      "from": "project",
+      "to": "files",
+      "kind": "loose",
+      "label": "save",
+      "note": "Save writes the current design to the JSON file."
+    },
+    {
+      "id": "project-export",
+      "from": "project",
+      "to": "export",
+      "kind": "loose",
+      "label": "export",
+      "note": "You can download documentation at any time."
+    }
+  ],
+  "questions": [
+    {
+      "id": "direction",
+      "owner": "links",
+      "text": "Can a feature send data back through a second link in the opposite direction?",
+      "reason": "Read between and LinkEditor. How does the direction of the arrow affect this restriction?"
+    },
+    {
+      "id": "version",
+      "owner": "project",
+      "other": "files",
+      "link": "project-files",
+      "text": "What happens to my work if someone changes the JSON file while I edit the map?",
+      "reason": "Follow the save operation from useDocuments to the point where writeProject closes the stream."
+    }
+  ]
+}
