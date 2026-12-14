@@ -15,7 +15,7 @@ export function QuestionsView({
 }: {
   toggleSuggestions: () => void
   p: Project
-  qs: Question[]
+  qs: Array<Question>
   question: (q: Question) => void
   add: () => void
   show: (id: string) => void
@@ -34,10 +34,10 @@ export function QuestionsView({
           </Button>
         </div>
         <div className="question-tabs">
-          <button className={!done ? 'active' : ''} onClick={() => setDone(false)}>
+          <button type="button" className={!done ? 'active' : ''} onClick={() => setDone(false)}>
             Open <span className="count">{qs.filter((q) => !q.answer).length}</span>
           </button>
-          <button className={done ? 'active' : ''} onClick={() => setDone(true)}>
+          <button type="button" className={done ? 'active' : ''} onClick={() => setDone(true)}>
             Decisions <span className="count">{qs.filter((q) => q.answer).length}</span>
           </button>
         </div>
@@ -50,7 +50,12 @@ export function QuestionsView({
             const f = p.features.find((n) => n.id === q.owner)!
             return (
               <article key={q.id}>
-                <button className="question-owner" title="Show on map" onClick={() => show(f.id)}>
+                <button
+                  type="button"
+                  className="question-owner"
+                  title="Show on map"
+                  onClick={() => show(f.id)}
+                >
                   <Glyph name={f.icon} size={27} />
                   {f.name}
                   <ArrowUpRight />
@@ -58,7 +63,7 @@ export function QuestionsView({
                 {!p.questions.some((item) => item.id === q.id) && (
                   <small className="suggestion-label">Suggested question</small>
                 )}
-                <button className="full-question" onClick={() => question(q)}>
+                <button type="button" className="full-question" onClick={() => question(q)}>
                   <h3>{q.text}</h3>
                   {(q.reason || q.answer) && <p>{q.answer || q.reason}</p>}
                   <b>

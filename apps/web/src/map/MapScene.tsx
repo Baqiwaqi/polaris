@@ -15,13 +15,11 @@ export function MapScene({
   filters,
   tools,
   drag,
-  pointer,
 }: Pick<CanvasProps, 'p' | 'selected' | 'technical' | 'question' | 'editLink'> & {
   view: MapCamera
   filters: MapFilters
   tools: MapTools
   drag?: Feature
-  pointer?: Point
 }) {
   const { offset, camera, layout } = view
   const { visible, matches, questions } = filters
@@ -43,7 +41,7 @@ export function MapScene({
         layout={layout}
         matches={matches}
         editLink={editLink}
-        preview={tools.start ? pointer : undefined}
+        preview={tools.pointer}
       />
       {visible.map((feature) => (
         <FeatureCard

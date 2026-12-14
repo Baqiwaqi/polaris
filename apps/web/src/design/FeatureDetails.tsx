@@ -42,7 +42,7 @@ export function FeatureDetails({
 }: {
   p: Project
   f: Feature
-  qs: Question[]
+  qs: Array<Question>
   technical: boolean
   edit: () => void
   remove: () => void
@@ -60,7 +60,7 @@ export function FeatureDetails({
   const done = questions.filter((q) => !!q.answer)
   return (
     <>
-      <button className="shade" aria-label="Hide panel" onClick={close} />
+      <button type="button" className="shade" aria-label="Hide panel" onClick={close} />
       <aside className="inspector">
         <div className="detail-head">
           <h2>{technical ? 'Technical design' : 'Feature details'}</h2>
@@ -165,6 +165,7 @@ export function FeatureDetails({
                 const other = p.features.find((n) => n.id === (incoming ? l.from : l.to))!
                 return (
                   <button
+                    type="button"
                     className="relation"
                     key={l.id}
                     onClick={() => editLink(l)}
@@ -194,7 +195,7 @@ export function FeatureDetails({
             </div>
             <div className="prompts">
               {open.map((q) => (
-                <button className="prompt" key={q.id} onClick={() => showQuestion(q)}>
+                <button type="button" className="prompt" key={q.id} onClick={() => showQuestion(q)}>
                   <span className="prompt-q">?</span>
                   <span>
                     {q.text}
@@ -211,7 +212,7 @@ export function FeatureDetails({
                 </p>
               )}
               {done.map((q) => (
-                <button className="prompt done" key={q.id} onClick={() => showQuestion(q)}>
+                <button type="button" className="prompt done" key={q.id} onClick={() => showQuestion(q)}>
                   <CircleCheck />
                   <span>
                     {q.text}
@@ -228,7 +229,7 @@ export function FeatureDetails({
               </Button>
             )}
           </section>
-          <button className="switch-detail" onClick={toggle}>
+          <button type="button" className="switch-detail" onClick={toggle}>
             {technical ? <FileText /> : <CodeXml />}
             {technical ? 'Functional design' : 'Technical design'}
             <ChevronRight />

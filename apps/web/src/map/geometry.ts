@@ -12,20 +12,25 @@ type Path = {
   label: Point
 }
 
+const str = (p: Point) => p.x + ' ' + p.y
+
 // If an intervening card would cover a line across a row or column, leave
 // both cards on an adjacent side and route the label into the gap instead.
-function bypass(a: Point, b: Point, l: Layout, points: Point[], horizontal: boolean): Path | undefined {
+function bypass(a: Point, b: Point, l: Layout, points: Array<Point>, horizontal: boolean): Path | undefined {
   const u = horizontal ? 'x' : 'y',
     v = horizontal ? 'y' : 'x'
   const width = horizontal ? l.w : l.h
   const height = horizontal ? l.h : l.w
   const mid = (a[v] + b[v]) / 2
-  if (Math.abs(a[v] - b[v]) > height * 0.7 || Math.abs(a[u] - b[u]) < width * 1.8) return
+  if (Math.abs(a[v] - b[v]) > height * 0.7 || Math.abs(a[u] - b[u]) < width * 1.8) {
+    return
+  }
   const inRange = points.filter((p) => Math.min(a[u], b[u]) < p[u] && p[u] < Math.max(a[u], b[u]))
   const blockers = inRange.filter((p) => Math.abs(p[v] - mid) < height / 2 + 16)
-  if (!blockers.length) return
+  if (!blockers.length) {
+    return
+  }
   const point = (x: number, y: number): Point => (horizontal ? { x, y } : { x: y, y: x })
-  const str = (p: Point) => p.x + ' ' + p.y
   const candidates = [-1, 1].map((side) => {
     const distance = Math.max(...[a, b, ...blockers].map((p) => side * (p[v] - mid))) + height / 2 + 36
     const lane = mid + distance * side
@@ -49,12 +54,14 @@ function bypass(a: Point, b: Point, l: Layout, points: Point[], horizontal: bool
   }
 }
 
-export function curve(a: Point, b: Point, l: Layout, points: Point[] = []): Path {
+export function curve(a: Point, b: Point, l: Layout, points: Array<Point> = []): Path {
   const dx = b.x - a.x,
     dy = b.y - a.y
   const side = Math.abs(dx) / l.w > Math.abs(dy) / l.h || Math.abs(dy) < l.h + 12
   const detour = bypass(a, b, l, points, side)
-  if (detour) return detour
+  if (detour) {
+    return detour
+  }
   const tx = side ? (Math.sign(dx) * l.w) / 2 : 0,
     ty = side ? 0 : (Math.sign(dy) * l.h) / 2
   const x1 = a.x + tx,
@@ -81,15 +88,20 @@ export function curve(a: Point, b: Point, l: Layout, points: Point[] = []): Path
   }
 }
 
-export function freePosition(features: Feature[], center: Point): Point {
+export function freePosition(features: Array<Feature>, center: Point): Point {
   for (let ring = 0; ring <= features.length + 1; ring++) {
-    for (let i = -ring; i <= ring; i++)
+    for (let i = -ring; i <= ring; i++) {
       for (let j = ring; j >= -ring; j--) {
-        if (Math.max(Math.abs(j), Math.abs(i)) !== ring) continue
+        if (Math.max(Math.abs(j), Math.abs(i)) !== ring) {
+          continue
+        }
         const x = Math.round(center.x + 325 * j),
           y = Math.round(center.y + 165 * i)
-        if (!features.some((f) => Math.abs(f.x - x) < 254 && Math.abs(f.y - y) < 124)) return { x, y }
+        if (!features.some((f) => Math.abs(f.x - x) < 254 && Math.abs(f.y - y) < 124)) {
+          return { x, y }
+        }
       }
+    }
   }
   return center
 }

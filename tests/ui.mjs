@@ -32,8 +32,8 @@ await page.route('http://localhost/**', (route) =>
 )
 await page.addInitScript(() => {
   window.nextFile = 'design.json'
-  const handle = async () =>
-    (await navigator.storage.getDirectory()).getFileHandle(window.nextFile, { create: true })
+  const storage = navigator.storage
+  const handle = async () => (await storage.getDirectory()).getFileHandle(window.nextFile, { create: true })
   window.showSaveFilePicker = handle
   window.showOpenFilePicker = async () => [await handle()]
   window.readDisk = async () => JSON.parse(await (await (await handle()).getFile()).text())
@@ -311,7 +311,9 @@ try {
   })
   const requests = []
   fallback.on('request', (request) => {
-    if (request.url() !== url && !request.url().startsWith('data:')) requests.push(request.url())
+    if (request.url() !== url && !request.url().startsWith('data:')) {
+      requests.push(request.url())
+    }
   })
   await fallback.context().setOffline(true)
   await fallback.goto(url + '#/list')
@@ -352,10 +354,10 @@ try {
   await fallback.waitForURL(url + '#/map')
   await fallback.locator('[data-node="' + id + '"]').waitFor()
   assert.deepEqual(requests, [], 'The standalone app must work without other files or network requests')
-  console.log('Offline routes, browser history and map fallback OK')
-  console.log('JSON open, save, reload, conflict handling and fallback OK')
+  process.stdout.write('Offline routes, browser history and map fallback OK\n')
+  process.stdout.write('JSON open, save, reload, conflict handling and fallback OK\n')
   assert.equal(errors.length, 0)
-  console.log('Desktop flows OK')
+  process.stdout.write('Desktop flows OK\n')
   const phone = await browser.newPage({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -387,7 +389,7 @@ try {
   await phone.locator('.question-dot').first().tap()
   await phone.getByRole('dialog').waitFor()
   assert.equal(errors.length, 0)
-  console.log('Touch flows OK')
+  process.stdout.write('Touch flows OK\n')
   const responsive = await browser.newPage()
   for (const [width, height] of [
     [1440, 900],
@@ -419,12 +421,14 @@ try {
     assert.ok(good, 'Check card positions at ' + width)
     await responsive.screenshot({ path: join(out, width + '.png') })
   }
-  console.log('Responsive layout OK at seven widths')
-} catch (err) {
+  process.stdout.write('Responsive layout OK at seven widths\n')
+} catch (error) {
   await shot('failed')
-  console.error(errors)
-  throw err
+  for (const issue of errors) {
+    process.stderr.write((issue.stack ?? String(issue)) + '\n')
+  }
+  throw error
 } finally {
-  console.log('Test artifacts in', out)
+  process.stdout.write(`Test artifacts in ${out}\n`)
   await browser.close()
 }

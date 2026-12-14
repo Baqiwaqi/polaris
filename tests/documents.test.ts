@@ -13,6 +13,7 @@ import {
   readProject,
   writeProject,
   FileConflict,
+  type ProjectFileHandle,
 } from '#documents/files.ts'
 import { markdown } from '#documents/markdown.ts'
 import { questionsFor } from '#review/questions.ts'
@@ -137,7 +138,10 @@ async function openFile(duringWrite?: (path: string) => Promise<void>) {
   const path = join(dir, 'map.json')
   await writeFile(path, serializeProject(crm()))
   const abort = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
-  const handle = {
+  const handle: ProjectFileHandle = {
+    kind: 'file',
+    name: 'map.json',
+    isSameEntry: async (other) => handle === other,
     async getFile() {
       return new File([await readFile(path)], 'map.json')
     },
@@ -152,7 +156,7 @@ async function openFile(duringWrite?: (path: string) => Promise<void>) {
         abort,
       }
     },
-  } as unknown as FileSystemFileHandle
+  }
   const { project, disk } = await readProject(handle)
   return { path, disk, local: { ...project, name: 'My analysis' }, abort }
 }

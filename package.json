@@ -53,6 +53,7 @@
     "verify": "pnpm check && pnpm check:designs --root . && pnpm test:coverage && pnpm test:desktop && pnpm test:ui"
   },
   "devDependencies": {
+    "@nkzw/oxlint-config": "4.2.1",
     "@tanstack/react-router": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

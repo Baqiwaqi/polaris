@@ -42,29 +42,34 @@ async function main() {
     allowPositionals: true,
   })
   if (values.help) {
-    console.log(usage)
+    process.stdout.write(usage + '\n')
     return
   }
   const root = values.root === undefined ? undefined : await realpath(values.root)
-  if (root && !(await stat(root)).isDirectory()) throw new Error('Expected a directory after --root.')
+  if (root && !(await stat(root)).isDirectory()) {
+    throw new Error('Expected a directory after --root.')
+  }
   const paths = positionals.length ? positionals : await examples()
   for (const path of paths) {
     try {
       const project = parseProject(await readFile(path, 'utf8'))
-      if (root) await checkSources(project, root)
+      if (root) {
+        await checkSources(project, root)
+      }
       const open = questionsFor(project).filter((q) => !q.answer)
-      console.log(
-        `${path} — ${project.features.length} features, ${project.links.length} links, ${open.length} open questions`,
+      process.stdout.write(
+        `${path} — ${project.features.length} features, ${project.links.length} links, ${open.length} open questions\n`,
       )
     } catch (error) {
-      console.error(`${path} — ${error instanceof Error ? error.message : String(error)}`)
+      process.stderr.write(`${path} — ${error instanceof Error ? error.message : String(error)}\n`)
       process.exitCode = 1
     }
   }
 }
 
-main().catch((error) => {
-  console.error(error.message)
-  console.error(usage)
+try {
+  await main()
+} catch (error) {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n${usage}\n`)
   process.exitCode = 1
-})
+}

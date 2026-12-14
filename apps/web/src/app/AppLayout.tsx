@@ -19,13 +19,17 @@ export function AppLayout() {
   function onLoad() {
     // Switching or reloading a project starts fresh. Changing views keeps the session.
     setSession((version) => version + 1)
-    if (!matchRoute({ to: '/map' })) void navigate({ to: '/map', replace: true })
+    if (!matchRoute({ to: '/map' })) {
+      void navigate({ to: '/map', replace: true })
+    }
   }
   function announce(message: string) {
     setNotice({ message })
   }
   useEffect(() => {
-    if (!notice) return
+    if (!notice) {
+      return
+    }
     const timer = window.setTimeout(() => setNotice(undefined), 3200)
     return () => window.clearTimeout(timer)
   }, [notice])
@@ -38,12 +42,12 @@ export function AppLayout() {
         <EditorDialogs />
       </WorkspaceProvider>
       {notice && (
-        <div className="toast" role="status">
+        <output className="toast">
           {notice.message}
           <IconButton label="Dismiss notification" onClick={() => setNotice(undefined)}>
             <X />
           </IconButton>
-        </div>
+        </output>
       )}
     </div>
   )

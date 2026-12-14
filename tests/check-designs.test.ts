@@ -7,7 +7,7 @@ import { expect, onTestFinished, test } from 'vitest'
 import { crm } from '#documents/examples.ts'
 
 const checker = fileURLToPath(new URL('../scripts/check-designs.ts', import.meta.url))
-function check(cwd: string, ...args: string[]) {
+function check(cwd: string, ...args: Array<string>) {
   return spawnSync(process.execPath, [checker, ...args], { cwd, encoding: 'utf8' })
 }
 

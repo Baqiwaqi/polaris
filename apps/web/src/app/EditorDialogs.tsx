@@ -20,7 +20,9 @@ export function EditorDialogs() {
   const { open, close, confirmDelete } = useEditor()
   const { commit } = useHistory()
   const showOnMap = useShowOnMap()
-  if (!dialog) return null
+  if (!dialog) {
+    return null
+  }
   const base = { p, close, save: commit }
   switch (dialog.kind) {
     case 'feature':
@@ -31,7 +33,9 @@ export function EditorDialogs() {
           technical={technical}
           save={(next, message, id) => {
             commit(next, message)
-            if (id && !p.features.some((f) => f.id === id)) showOnMap(id)
+            if (id && !p.features.some((f) => f.id === id)) {
+              showOnMap(id)
+            }
           }}
         />
       )

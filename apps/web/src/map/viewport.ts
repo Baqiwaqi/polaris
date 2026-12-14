@@ -11,8 +11,10 @@ export function projectPoint(point: Point, layout: Layout): Point {
   return { x: point.x * layout.sx, y: point.y * layout.sy }
 }
 
-export function fit(features: Point[], size: Size, layout: Layout): Camera {
-  if (!features.length) return { x: 0, y: 0, k: 1 }
+export function fit(features: Array<Point>, size: Size, layout: Layout): Camera {
+  if (!features.length) {
+    return { x: 0, y: 0, k: 1 }
+  }
   const xs = features.map((feature) => feature.x * layout.sx)
   const ys = features.map((feature) => feature.y * layout.sy)
   const left = Math.min(...xs)

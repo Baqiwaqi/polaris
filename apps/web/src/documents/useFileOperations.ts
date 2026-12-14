@@ -8,7 +8,9 @@ export function useFileOperations(file: DiskFile | undefined) {
   const cancelCheck = useFileConflict(file, running, report)
 
   async function run(action: () => Promise<void>) {
-    if (running.current) return
+    if (running.current) {
+      return
+    }
     cancelCheck()
     running.current = true
     setBusy(true)
@@ -16,8 +18,9 @@ export function useFileOperations(file: DiskFile | undefined) {
       await action()
     } catch (error) {
       if (error instanceof DOMException) {
-        if (error.name !== 'AbortError')
+        if (error.name !== 'AbortError') {
           report('Cannot access the file. Check its permissions or save a copy.')
+        }
       } else {
         report(error instanceof Error ? error.message : 'The file operation failed.')
       }
@@ -42,19 +45,27 @@ function useFileConflict(
   }
 
   useEffect(() => {
-    if (!file) return
+    if (!file) {
+      return
+    }
     const check = async () => {
-      if (running.current) return
+      if (running.current) {
+        return
+      }
       const request = ++revision.current
       let message: string
       try {
         const text = await (await file.handle.getFile()).text()
-        if (text === file.text) return
+        if (text === file.text) {
+          return
+        }
         message = new FileConflict().message
       } catch {
         message = 'This file is no longer available. Open it again or save a copy.'
       }
-      if (request === revision.current) report(message)
+      if (request === revision.current) {
+        report(message)
+      }
     }
     void check()
     window.addEventListener('focus', check)

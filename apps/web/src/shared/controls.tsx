@@ -28,26 +28,32 @@ export function Modal({ title, close, children }: { title: string; close: () => 
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) close()
+        if (!open) {
+          close()
+        }
       }}
     >
       <DialogContent
         aria-describedby={undefined}
         onOpenAutoFocus={(event) => {
           // A menu item disappears when it opens an editor. Return to its trigger.
-          const current = document.activeElement
-          if (current instanceof HTMLElement) {
+          const current = document.querySelector<HTMLElement>(':focus')
+          if (current) {
             const trigger = current.closest('[role="menu"]')?.getAttribute('aria-labelledby')
             returnFocus.current = trigger ? document.getElementById(trigger) : current
           }
           const field = (event.target as HTMLElement).querySelector<HTMLElement>('[data-focus]')
-          if (!field) return
+          if (!field) {
+            return
+          }
           event.preventDefault()
           field.focus()
         }}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
-          if (document.activeElement === document.body) returnFocus.current?.focus({ preventScroll: true })
+          if (document.activeElement === document.body) {
+            returnFocus.current?.focus({ preventScroll: true })
+          }
         }}
       >
         <div className="modal-heading">

@@ -38,10 +38,10 @@ const application = await electron.launch({
   executablePath: packaged ? resolve(packaged) : executablePath,
   args: [...(packaged ? [] : ['dist']), '--user-data-dir=' + join(directory, 'profile')],
   chromiumSandbox: true,
-  timeout: 15000,
+  timeout: 15_000,
 })
 try {
-  const page = await application.firstWindow({ timeout: 10000 })
+  const page = await application.firstWindow({ timeout: 10_000 })
   page.setDefaultTimeout(5000)
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -137,7 +137,9 @@ try {
   assert.equal(prompt, 'Discard unsaved changes?')
   assert.equal(page.isClosed(), false)
   assert.deepEqual(errors, [])
-  console.log('Electron offline navigation, disk writes, exports, conflicts and unsaved changes OK')
+  process.stdout.write(
+    'Electron offline navigation, disk writes, exports, conflicts and unsaved changes OK\n',
+  )
 } finally {
   await application.evaluate(({ dialog }) => {
     dialog.showMessageBoxSync = () => 1

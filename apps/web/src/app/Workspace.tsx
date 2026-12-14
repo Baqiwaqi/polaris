@@ -21,7 +21,9 @@ export function WorkspaceProvider({ files, announce, children }: WorkspaceProps)
 
 export function useWorkspace() {
   const workspace = useContext(WorkspaceContext)
-  if (!workspace) throw new Error('Project views must render inside WorkspaceProvider.')
+  if (!workspace) {
+    throw new Error('Project views must render inside WorkspaceProvider.')
+  }
   return workspace
 }
 

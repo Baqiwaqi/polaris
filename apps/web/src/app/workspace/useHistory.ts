@@ -10,10 +10,14 @@ export function useHistory() {
   function commit(next: Project, message: string) {
     record(project)
     files.update(next)
-    if (message) announce(message)
+    if (message) {
+      announce(message)
+    }
   }
   function restore(version: Project | undefined, message: string) {
-    if (!version) return
+    if (!version) {
+      return
+    }
     files.update(version)
     announce(message)
   }

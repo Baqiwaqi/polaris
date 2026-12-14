@@ -24,13 +24,18 @@ function FeaturePanel() {
   const editor = useEditor()
   const { commit } = useHistory()
   const navigate = useNavigate()
-  if (!feature) return null
+  if (!feature) {
+    return null
+  }
 
   const { id, name } = feature
   function newLink() {
-    if (project.features.length < 2) return announce('Add a second feature first.')
-    if (!project.features.some((f) => id !== f.id && !between(project, f.id, id)))
+    if (project.features.length < 2) {
+      return announce('Add a second feature first.')
+    }
+    if (!project.features.some((f) => id !== f.id && !between(project, f.id, id))) {
       return announce('This feature is already linked to every other feature.')
+    }
     editor.connect(id)
   }
   function remove() {

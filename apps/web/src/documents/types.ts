@@ -3,12 +3,12 @@ import type { DiskFile } from '#documents/files.ts'
 import type { useDocuments } from '#documents/useDocuments.ts'
 
 type PickerOptions = {
-  types: { description: string; accept: Record<string, string[]> }[]
+  types: Array<{ description: string; accept: Record<string, Array<string>> }>
   suggestedName?: string
 }
 
 export type FilePickers = {
-  showOpenFilePicker?: (options: PickerOptions) => Promise<FileSystemFileHandle[]>
+  showOpenFilePicker?: (options: PickerOptions) => Promise<Array<FileSystemFileHandle>>
   showSaveFilePicker?: (options: PickerOptions) => Promise<FileSystemFileHandle>
 }
 

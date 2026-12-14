@@ -5,8 +5,8 @@ export function parseProject(text: string): Project {
   let raw: unknown
   try {
     raw = JSON.parse(text.replace(/^\uFEFF/, ''))
-  } catch (err) {
-    throw new Error('Invalid JSON. ' + (err as Error).message)
+  } catch (error) {
+    throw new Error('Invalid JSON. ' + (error as Error).message, { cause: error })
   }
   return validateProject(raw)
 }
@@ -17,15 +17,20 @@ export function serializeProject(p: Project) {
 
 export function filename(p: Project) {
   return p.name
-    .replace(/[^\p{Letter}\p{Number} -]+/gu, '-')
+    .replaceAll(/[^\p{Letter}\p{Number} -]+/gu, '-')
     .trim()
-    .replace(/ +/g, '-')
+    .replaceAll(/ +/g, '-')
     .toLowerCase()
 }
 
-export type DiskFile = { handle: FileSystemFileHandle; text: string }
+// A save stages text, checks the original again, then commits or aborts.
+export type ProjectFileHandle = Pick<FileSystemFileHandle, 'name' | 'kind' | 'getFile' | 'isSameEntry'> & {
+  createWritable(): Promise<Pick<FileSystemWritableFileStream, 'write' | 'close' | 'abort'>>
+}
 
-export async function readProject(handle: FileSystemFileHandle) {
+export type DiskFile = { handle: ProjectFileHandle; text: string }
+
+export async function readProject(handle: ProjectFileHandle) {
   const text = await (await handle.getFile()).text()
   return { project: parseProject(text), disk: { handle, text } }
 }
@@ -42,7 +47,9 @@ export async function writeProject(file: DiskFile, p: Project): Promise<DiskFile
   const { handle } = file
   const text = serializeProject(p)
   const check = async () => {
-    if ((await (await handle.getFile()).text()) !== file.text) throw new FileConflict()
+    if ((await (await handle.getFile()).text()) !== file.text) {
+      throw new FileConflict()
+    }
   }
   await check()
   const stream = await handle.createWritable()
@@ -50,9 +57,9 @@ export async function writeProject(file: DiskFile, p: Project): Promise<DiskFile
     await stream.write(text)
     await check()
     await stream.close()
-  } catch (err) {
+  } catch (error) {
     await stream.abort().catch(() => {})
-    throw err
+    throw error
   }
   return { handle, text }
 }

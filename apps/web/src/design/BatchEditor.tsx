@@ -14,7 +14,9 @@ export function BatchEditor({ p, close, save }: EditorProps) {
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (!count || problems.length) return
+          if (!count || problems.length) {
+            return
+          }
           save(batchAdd(p, entries), count === 1 ? '1 feature added' : count + ' features added')
         }}
       >

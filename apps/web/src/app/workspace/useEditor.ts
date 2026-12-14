@@ -28,12 +28,18 @@ export function useEditor() {
     open({ kind: 'link', value: { id: uid(), from, to, kind: 'direct', label: '', note: '' } })
   }
   function ask(owner = '') {
-    if (project.features.length) open({ kind: 'ask', owner })
-    else announce('Add a feature first.')
+    if (project.features.length) {
+      open({ kind: 'ask', owner })
+    } else {
+      announce('Add a feature first.')
+    }
   }
   function fileAction(action: FileAction) {
-    if (files.dirty) open({ kind: 'discard', action })
-    else void files[action]()
+    if (files.dirty) {
+      open({ kind: 'discard', action })
+    } else {
+      void files[action]()
+    }
   }
 
   return {

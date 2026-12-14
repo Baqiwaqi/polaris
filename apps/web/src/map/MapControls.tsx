@@ -11,10 +11,14 @@ import {
 
 function FilterMenu({ filters, selected, fit }: { filters: MapFilters; selected: string; fit: () => void }) {
   const { filter, matches, groups, setFilter } = filters
-  const options: [Filter, string][] = [['all', 'All features']]
-  if (selected) options.push(['nearby', 'Selection and links'])
+  const options: Array<[Filter, string]> = [['all', 'All features']]
+  if (selected) {
+    options.push(['nearby', 'Selection and links'])
+  }
   options.push(['questions', 'With open questions'])
-  for (const group of groups) options.push([`group:${group}`, group])
+  for (const group of groups) {
+    options.push([`group:${group}`, group])
+  }
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger
@@ -71,17 +75,17 @@ export function MapControls({
         </div>
       )}
       <div className="overlay layers floating">
-        <button className={!technical ? 'active' : ''} onClick={() => setLayer('function')}>
+        <button type="button" className={!technical ? 'active' : ''} onClick={() => setLayer('function')}>
           <Layers3 />
           Functional
         </button>
-        <button className={technical ? 'active' : ''} onClick={() => setLayer('tech')}>
+        <button type="button" className={technical ? 'active' : ''} onClick={() => setLayer('tech')}>
           <CodeXml />
           Technical
         </button>
       </div>
       <div className="overlay map-find">
-        <button className="floating search-btn" onClick={search} aria-label="Find feature">
+        <button type="button" className="floating search-btn" onClick={search} aria-label="Find feature">
           <Search />
           <span>Search</span>
           <kbd>{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>

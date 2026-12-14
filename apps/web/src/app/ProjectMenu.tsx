@@ -86,7 +86,9 @@ export function ProjectMenu({
             <DropdownMenuItem
               key={item.key}
               onSelect={() => {
-                if (active.key !== item.key) files.activate(item)
+                if (active.key !== item.key) {
+                  files.activate(item)
+                }
               }}
             >
               <FolderClosed />

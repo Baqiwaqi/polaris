@@ -29,7 +29,7 @@ export type Feature = Point & {
   component: string
   data: string
   contract: string
-  sources?: string[]
+  sources?: Array<string>
   implementation?: string
 }
 export type Link = {
@@ -52,9 +52,9 @@ export type Question = {
 export type Project = {
   id: string
   name: string
-  features: Feature[]
-  links: Link[]
-  questions: Question[]
+  features: Array<Feature>
+  links: Array<Link>
+  questions: Array<Question>
   suggestions?: boolean
 }
 export const uid = () => crypto.randomUUID()
@@ -85,7 +85,7 @@ export const adjacent = (p: Project, id: string) => p.links.filter((l) => l.from
 export const between = (p: Project, a: string, b: string) =>
   p.links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a))
 export const key = (s: string) => s.trim().toLocaleLowerCase('en')
-export function replace<T extends { id: string }>(all: T[], value: T) {
+export function replace<T extends { id: string }>(all: Array<T>, value: T) {
   return all.some((f) => f.id === value.id)
     ? all.map((f) => (f.id === value.id ? value : f))
     : [...all, value]

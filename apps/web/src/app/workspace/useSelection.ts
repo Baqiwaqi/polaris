@@ -32,7 +32,9 @@ export function useShowOnMap() {
   const { focusFeature } = useWorkspaceActions()
 
   return (id: string) => {
-    if (!matchRoute({ to: '/map' })) void navigate({ to: '/map' })
+    if (!matchRoute({ to: '/map' })) {
+      void navigate({ to: '/map' })
+    }
     focusFeature(id)
   }
 }

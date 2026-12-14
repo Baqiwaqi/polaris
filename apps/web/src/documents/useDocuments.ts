@@ -17,20 +17,28 @@ export function useDocuments(onLoad: () => void, announce: (message: string) => 
   }
   async function existing(handle: FileSystemFileHandle) {
     for (const doc of docs) {
-      if (doc.disk && (await handle.isSameEntry(doc.disk.handle))) return doc
+      if (doc.disk && (await handle.isSameEntry(doc.disk.handle))) {
+        return doc
+      }
     }
   }
   function open() {
     return run(async () => {
       const selection = pickFileToOpen()
-      if (!selection) return input.current?.click()
+      if (!selection) {
+        return input.current?.click()
+      }
       const [handle] = await selection
       const found = await existing(handle)
       if (found) {
-        if (found.key !== active.key) activate(found)
-        if (found.disk && (await (await handle.getFile()).text()) !== found.disk.text)
+        if (found.key !== active.key) {
+          activate(found)
+        }
+        if (found.disk && (await (await handle.getFile()).text()) !== found.disk.text) {
           report(new FileConflict().message)
-        else announce('This file is already open.')
+        } else {
+          announce('This file is already open.')
+        }
         return
       }
       const file = await readProject(handle)
@@ -45,7 +53,9 @@ export function useDocuments(onLoad: () => void, announce: (message: string) => 
   }
   function reload() {
     const file = active.disk
-    if (!file) return
+    if (!file) {
+      return
+    }
     return run(async () => {
       const result = await readProject(file.handle)
       patch({ ...result, saved: result.project })
@@ -68,8 +78,9 @@ export function useDocuments(onLoad: () => void, announce: (message: string) => 
         }
         const handle = await selection
         const found = await existing(handle)
-        if (found && found.key !== active.key)
+        if (found && found.key !== active.key) {
           throw new Error('Another project has this file open. Choose a different name.')
+        }
         file = found?.disk ?? { handle, text: await (await handle.getFile()).text() }
       }
       const disk = await writeProject(file, project)

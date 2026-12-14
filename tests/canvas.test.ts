@@ -10,6 +10,14 @@ type Props = ComponentProps<typeof Canvas>
 
 afterEach(() => vi.restoreAllMocks())
 
+function key(key: string, type = 'keydown') {
+  act(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent(type, { key, code: key === ' ' ? 'Space' : key, bubbles: true }),
+    )
+  })
+}
+
 function mountCanvas() {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const host = document.createElement('div')
@@ -52,13 +60,6 @@ function mountCanvas() {
     act(() => {
       target.dispatchEvent(
         new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId, button }),
-      )
-    })
-  }
-  function key(key: string, type = 'keydown') {
-    act(() => {
-      document.body.dispatchEvent(
-        new KeyboardEvent(type, { key, code: key === ' ' ? 'Space' : key, bubbles: true }),
       )
     })
   }
@@ -116,6 +117,19 @@ test('the link tool previews a line, edits an existing link and starts new links
   expect(canvas.querySelector('.link-instruction')).toBeNull()
 })
 
+test('starting again on the same feature discards the previous link preview', () => {
+  const { click, card, canvas, pointer } = mountCanvas()
+  click('Link features')
+  act(() => card('quote').click())
+  pointer('pointermove', 270, 150)
+  expect(canvas.querySelector('path[pointer-events="none"]')).not.toBeNull()
+  act(() => card('quote').click())
+  act(() => card('quote').click())
+  expect(canvas.querySelector('path[pointer-events="none"]')).toBeNull()
+  pointer('pointermove', 350, 240)
+  expect(canvas.querySelector('path[pointer-events="none"]')).not.toBeNull()
+})
+
 test('zoom, space to pan and fit change the view without changing the design', () => {
   const { props, find, key, canvas, card, pointer, click } = mountCanvas()
   const zoom = () => find('.zoom-value').textContent
@@ -163,10 +177,11 @@ test('a two-finger pinch changes zoom without committing a card movement', () =>
   expect(props.select).not.toHaveBeenCalled()
 })
 
+const release = (target: HTMLElement) =>
+  target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))
+
 test('only background taps clear a selection, and touch release cannot click through a card', () => {
   const { canvas, card, pointer, click, props, find } = mountCanvas()
-  const release = (target: HTMLElement) =>
-    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))
   expect(release(card('people'))).toBe(false)
   expect(release(canvas)).toBe(false)
   expect(release(find('.question-dot'))).toBe(true)
@@ -190,7 +205,7 @@ test('a compact viewport converts drag distance back to saved project coordinate
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: (entries: { contentRect: { width: number; height: number } }[]) => void) {
+      constructor(callback: (entries: Array<{ contentRect: { width: number; height: number } }>) => void) {
         resize = (width, height) => callback([{ contentRect: { width, height } }])
       }
       observe() {}
@@ -200,6 +215,7 @@ test('a compact viewport converts drag distance back to saved project coordinate
   const { canvas, pointer, card, find, props } = mountCanvas()
   act(() => resize(390, 600))
   expect(canvas.classList.contains('small-map')).toBe(true)
+  expect(find('.zoom-value').textContent).not.toBe('100%')
   act(() => find('.zoom-value').click())
   pointer('pointerdown', 10, 10, card('quote'))
   pointer('pointermove', 55, 95)
@@ -214,6 +230,7 @@ test('a module filter is cleared when its last feature disappears', async () => 
   expect(card('task').closest('.dim')).not.toBeNull()
   render({ p: { ...props.p, features: props.p.features.filter((f) => f.group !== 'Sales') } })
   expect(canvas.querySelector('.dim')).toBeNull()
+  render({ p: props.p })
   expect(canvas.querySelector('.filtered')).toBeNull()
 })
 
@@ -233,6 +250,21 @@ test('the question filter highlights cards and explicit focus clears it', async 
   expect(props.onCenter).toHaveBeenLastCalledWith({ x: 0, y: 0 })
 })
 
+test('a focus request changes the view once and a fresh request can target the same feature', async () => {
+  const { click, filter, render, canvas, find, props } = mountCanvas()
+  const focus = { id: 'people' }
+  render({ focus })
+  await filter('With open questions')
+  click('Zoom in')
+  const zoom = find('.zoom-value').textContent
+  render({ focus, technical: true })
+  expect(canvas.querySelector('.filtered')).not.toBeNull()
+  expect(find('.zoom-value').textContent).toBe(zoom)
+  render({ focus: { id: 'people' } })
+  expect(canvas.querySelector('.filtered')).toBeNull()
+  expect(props.onCenter).toHaveBeenLastCalledWith({ x: -358, y: 0 })
+})
+
 test('the neighborhood follows selection and resets if the selected feature disappears', async () => {
   const { canvas, filter, render, props } = mountCanvas()
   await filter('Selection and links')
@@ -242,6 +274,17 @@ test('the neighborhood follows selection and resets if the selected feature disa
   render({ selected: '' })
   expect(canvas.querySelectorAll('.node')).toHaveLength(props.p.features.length)
   expect(canvas.querySelector('.filtered')).toBeNull()
+})
+
+test('manual zoom in a neighborhood survives edits but resets when the number of features changes', async () => {
+  const { filter, render, props, click, find } = mountCanvas()
+  await filter('Selection and links')
+  const fitted = find('.zoom-value').textContent
+  click('Zoom in')
+  render({ p: { ...props.p, name: 'Renamed' } })
+  expect(find('.zoom-value').textContent).not.toBe(fitted)
+  render({ p: { ...props.p, features: props.p.features.filter((f) => f.id !== 'task') } })
+  expect(find('.zoom-value').textContent).toBe(fitted)
 })
 
 test('keyboard shortcuts respect dialogs, focused controls and a lost space key release', () => {
@@ -276,5 +319,7 @@ test('dragging while linking never moves a card and deleting the source cancels 
   expect(props.connect).not.toHaveBeenCalled()
   expect(canvas.querySelector('.link-instruction')).not.toBeNull()
   render({ p: { ...props.p, features: props.p.features.filter((f) => f.id !== 'task') } })
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+  render({ p: props.p })
   expect(canvas.querySelector('.link-instruction')).toBeNull()
 })

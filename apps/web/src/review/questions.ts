@@ -9,10 +9,18 @@ import {
   type Question,
 } from '#design/project.ts'
 
+const pair = (a: string, b: string) =>
+  [a, b]
+    .sort()
+    .map((id) => id.replaceAll('%', '%25').replaceAll(':', '%3A'))
+    .join(':')
+
 // A saved decision freezes the question that was actually asked. Unsaved prompts are
 // recomputed from the current model, so suggestions can disappear after editing.
-export function questionsFor(p: Project): Question[] {
-  if (p.suggestions === false) return p.questions
+export function questionsFor(p: Project): Array<Question> {
+  if (p.suggestions === false) {
+    return p.questions
+  }
   const result = [...p.questions]
   const ids = new Set(result.map((q) => q.id))
   const suggest = (q: Question) => {
@@ -23,11 +31,6 @@ export function questionsFor(p: Project): Question[] {
   }
   const byId = new Map(p.features.map((f) => [f.id, f]))
   const occupied = new Set<string>()
-  const pair = (a: string, b: string) =>
-    [a, b]
-      .sort()
-      .map((id) => id.replaceAll('%', '%25').replaceAll(':', '%3A'))
-      .join(':')
   for (const l of p.links) {
     const f = byId.get(l.from)!,
       t = byId.get(l.to)!
@@ -60,7 +63,9 @@ export function questionsFor(p: Project): Question[] {
         continue
       }
       const id = pair(f.id, t.id)
-      if (f.id === t.id || occupied.has(id)) continue
+      if (f.id === t.id || occupied.has(id)) {
+        continue
+      }
       const [owner, other] = connected.has(t.id) && !connected.has(f.id) ? [f.id, t.id] : [t.id, f.id]
       suggest({
         id: 'data:' + id + ':' + term,
@@ -97,7 +102,9 @@ export function recordDecision(
   const link = q.link && p.links.find((l) => l.id === q.link)
   let updated = p
   let value = { ...q, answer: answer.trim() }
-  if (link && (action === 'direct' || action === 'loose')) updated = saveLink(p, { ...link, kind: action })
+  if (link && (action === 'direct' || action === 'loose')) {
+    updated = saveLink(p, { ...link, kind: action })
+  }
   if (action === 'connect' && added && !between(p, added.from, added.to)) {
     updated = saveLink(p, added)
     value = { ...value, link: added.id, other: added.to }
@@ -112,6 +119,8 @@ export function isSuggestedQuestion(q: Question) {
 export function withdrawDecision(p: Project, q: Question): Project {
   const questions = p.questions.filter((item) => item.id !== q.id)
   // Only manual questions stay on file. Suggestions are derived from the current design.
-  if (!isSuggestedQuestion(q)) questions.push({ ...q, answer: undefined })
+  if (!isSuggestedQuestion(q)) {
+    questions.push({ ...q, answer: undefined })
+  }
   return { ...p, questions }
 }

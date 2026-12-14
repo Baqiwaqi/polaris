@@ -24,8 +24,8 @@ export type WorkspaceState = {
   compact: boolean
   details: boolean
   dialog?: Dialog
-  past: Project[]
-  future: Project[]
+  past: Array<Project>
+  future: Array<Project>
   actions: {
     select: (id: string) => void
     focusFeature: (id: string) => void
@@ -52,7 +52,7 @@ export type Workspace = {
   files: Documents
   announce: Announce
   project: Project
-  questions: Question[]
-  openQuestions: Question[]
+  questions: Array<Question>
+  openQuestions: Array<Question>
   store: StoreApi<WorkspaceState>
 }

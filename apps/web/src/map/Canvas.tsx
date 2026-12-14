@@ -13,7 +13,7 @@ export default function Canvas(props: CanvasProps) {
   const filters = useMapFilters(props)
   const view = useMapCamera(props, filters)
   const tools = useMapTools(props, view, filters)
-  const { drag, pointer, holding, handlers } = useMapGestures(props, view, tools)
+  const { drag, holding, handlers } = useMapGestures(props, view, tools)
   const grid = Math.max(view.camera.k * 22, 12)
 
   return (
@@ -40,7 +40,6 @@ export default function Canvas(props: CanvasProps) {
         filters={filters}
         tools={tools}
         drag={drag}
-        pointer={pointer}
       />
       <MapControls
         p={props.p}

@@ -13,7 +13,7 @@ function Edge({
   dim,
   points,
 }: {
-  points: Point[]
+  points: Array<Point>
   a: Point
   b: Point
   link: Link
@@ -69,7 +69,7 @@ export const MapLinks = memo(function MapLinks({
   editLink,
   preview,
 }: {
-  links: Link[]
+  links: Array<Link>
   positions: Map<string, Point>
   active: string
   layout: Layout

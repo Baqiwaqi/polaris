@@ -20,7 +20,7 @@ function ZoomControls({ view }: { view: MapCamera }) {
       <IconButton label="Zoom out" onClick={view.zoomOut}>
         <Minus />
       </IconButton>
-      <button className="zoom-value" title="Reset to 100%" onClick={() => view.zoom(1)}>
+      <button type="button" className="zoom-value" title="Reset to 100%" onClick={() => view.zoom(1)}>
         {Math.round(view.camera.k * 100)}%
       </button>
       <IconButton label="Zoom in" onClick={view.zoomIn}>
@@ -83,7 +83,7 @@ export function MapToolbar({
           </IconButton>
         </div>
       )}
-      <button className="overlay legend" onClick={help} title="Map help">
+      <button type="button" className="overlay legend" onClick={help} title="Map help">
         <span>
           <i />
           Direct

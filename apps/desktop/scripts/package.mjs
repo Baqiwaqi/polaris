@@ -26,4 +26,4 @@ const [output] = await packager({
   overwrite: true,
   prune: false,
 })
-console.log('Packaged Polaris in', output)
+process.stdout.write(`Packaged Polaris in ${output}\n`)

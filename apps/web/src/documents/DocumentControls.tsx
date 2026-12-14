@@ -13,7 +13,9 @@ export function DocumentControls({ files, reload }: { files: Documents; reload: 
         accept=".json,application/json"
         onChange={(e) => {
           const file = e.target.files?.[0]
-          if (file) void files.openCopy(file)
+          if (file) {
+            void files.openCopy(file)
+          }
           e.target.value = ''
         }}
       />

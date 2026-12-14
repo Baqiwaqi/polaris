@@ -6,7 +6,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { act, createElement, Fragment } from 'react'
+import { act, createElement, createRef, Fragment, useImperativeHandle } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { AppLayout } from '#app/AppLayout.tsx'
@@ -33,14 +33,15 @@ beforeAll(() => {
 afterAll(() => vi.unstubAllGlobals())
 
 async function workspace() {
-  let current: ReturnType<typeof useSession>
+  const session = createRef<ReturnType<typeof useSession>>()
   const renderSelection = vi.fn<(id: string) => void>()
   function Selection() {
     renderSelection(useSelection().selected)
     return null
   }
   function Session() {
-    current = useSession()
+    const value = useSession()
+    useImperativeHandle(session, () => value)
     return null
   }
   function View() {
@@ -60,7 +61,7 @@ async function workspace() {
   await act(async () => app.render(createElement(RouterProvider, { router })))
   return {
     get current() {
-      return current
+      return session.current!
     },
     router,
     renderSelection,
@@ -126,14 +127,33 @@ test('one project keeps its history across routes and resets when a new one open
   expect(view.current.dialog).toEqual({ kind: 'discard', action: 'close' })
 })
 
+test('two undo requests before the next render cannot consume an empty history', async ({
+  onTestFinished,
+}) => {
+  const view = await workspace()
+  onTestFinished(view.unmount)
+  const { project, commit } = view.current
+  const updated = { ...project, name: 'Updated' }
+  act(() => commit(updated, 'Renamed'))
+  act(() => {
+    view.current.undo!()
+    view.current.undo!()
+  })
+  expect(view.current.project).toBe(project)
+  expect(view.current.undo).toBeUndefined()
+  act(() => view.current.redo!())
+  expect(view.current.project).toBe(updated)
+  expect(view.current.redo).toBeUndefined()
+})
+
+function warnsOnExit() {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
 test('leaving the page warns about unsaved changes in any open project', async () => {
   const view = await workspace()
-  function warnsOnExit() {
-    const event = new Event('beforeunload', { cancelable: true })
-    window.dispatchEvent(event)
-    return event.defaultPrevented
-  }
-
   try {
     expect(warnsOnExit()).toBe(false)
     act(() => view.current.commit({ ...view.current.project, name: 'Updated' }, ''))
@@ -163,18 +183,19 @@ test('closing a clean project switches immediately without a discard dialog', as
   expect(view.current.dialog).toBeUndefined()
 })
 
+function resize(innerWidth: number) {
+  act(() => {
+    Object.assign(window, { innerWidth })
+    window.dispatchEvent(new Event('resize'))
+  })
+}
+
 test('resizing and browser history hide a compact panel without losing the selection', async ({
   onTestFinished,
 }) => {
   const view = await workspace()
   onTestFinished(view.unmount)
   const initialWidth = window.innerWidth
-  function resize(innerWidth: number) {
-    act(() => {
-      Object.assign(window, { innerWidth })
-      window.dispatchEvent(new Event('resize'))
-    })
-  }
   try {
     resize(390)
     expect(view.current.selection.inspected).toBeUndefined()

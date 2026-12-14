@@ -4,6 +4,17 @@ import { app, BrowserWindow, dialog, protocol, session } from 'electron'
 const editor = 'polaris://app/'
 protocol.registerSchemesAsPrivileged([{ scheme: 'polaris', privileges: { standard: true, secure: true } }])
 
+// Chromium supplies handles for files the user selected in the system picker.
+const allowFile = (
+  origin: string,
+  permission: string,
+  details: Electron.FilesystemPermissionRequest | Electron.PermissionCheckHandlerHandlerDetails,
+) =>
+  origin.split('#')[0] === editor &&
+  permission === 'fileSystem' &&
+  details.isDirectory === false &&
+  details.filePath?.toLowerCase().endsWith('.json') === true
+
 async function serveEditor() {
   const html = await readFile(new URL('./polaris.html', import.meta.url), 'utf8')
   protocol.handle('polaris', ({ url }) =>
@@ -12,16 +23,6 @@ async function serveEditor() {
       : new Response(null, { status: 404 }),
   )
 
-  // Chromium supplies handles for files the user selected in the system picker.
-  const allowFile = (
-    origin: string,
-    permission: string,
-    details: Electron.FilesystemPermissionRequest | Electron.PermissionCheckHandlerHandlerDetails,
-  ) =>
-    origin.split('#')[0] === editor &&
-    permission === 'fileSystem' &&
-    details.isDirectory === false &&
-    details.filePath?.toLowerCase().endsWith('.json') === true
   session.defaultSession.setPermissionCheckHandler((_contents, permission, origin, details) =>
     allowFile(origin, permission, details),
   )
@@ -51,26 +52,32 @@ async function openWindow() {
       cancelId: 0,
     })
     // Electron treats preventing this event as permission to leave.
-    if (choice === 1) event.preventDefault()
+    if (choice === 1) {
+      event.preventDefault()
+    }
   })
   window.once('ready-to-show', () => window.show())
   await window.loadURL(editor)
 }
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+  if (process.platform !== 'darwin') {
+    app.quit()
+  }
 })
 
-app
-  .whenReady()
-  .then(async () => {
+// Electron must finish evaluating this module before it can emit ready.
+app.once('ready', async () => {
+  try {
     await serveEditor()
     await openWindow()
     app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0) void openWindow()
+      if (BrowserWindow.getAllWindows().length === 0) {
+        void openWindow()
+      }
     })
-  })
-  .catch((error: unknown) => {
-    console.error('Unable to open Polaris', error)
+  } catch (error) {
+    process.stderr.write(`Unable to open Polaris. ${error instanceof Error ? error.stack : String(error)}\n`)
     app.exit(1)
-  })
+  }
+})

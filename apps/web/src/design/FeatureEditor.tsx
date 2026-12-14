@@ -26,9 +26,12 @@ export function FeatureEditor({
   }
   const submit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!f.name.trim()) return setError('Enter a feature name.')
-    if (p.features.some((n) => n.id !== f.id && key(n.name) === key(f.name)))
+    if (!f.name.trim()) {
+      return setError('Enter a feature name.')
+    }
+    if (p.features.some((n) => n.id !== f.id && key(n.name) === key(f.name))) {
       return setError('A feature with this name already exists.')
+    }
     const value = {
       ...f,
       name: f.name.trim(),
@@ -114,7 +117,9 @@ export function FeatureEditor({
           />
           <datalist id="modules">
             {[...new Set(p.features.map((n) => n.group))].map((group) => (
-              <option key={group} value={group} />
+              <option key={group} value={group}>
+                {group}
+              </option>
             ))}
           </datalist>
         </label>

@@ -23,7 +23,9 @@ export function QuestionEditor({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (!id || !text.trim()) return
+          if (!id || !text.trim()) {
+            return
+          }
           const updated = {
             ...question,
             id: question?.id ?? uid(),

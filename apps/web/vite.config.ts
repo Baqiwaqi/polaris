@@ -19,7 +19,9 @@ export default defineConfig({
       name: 'polaris-standalone',
       configurePreviewServer({ middlewares }) {
         middlewares.use((req, _res, next) => {
-          if (req.url?.split('?')[0] === '/') req.url = `/${outputFileName}`
+          if (req.url?.split('?')[0] === '/') {
+            req.url = `/${outputFileName}`
+          }
           next()
         })
       },
@@ -29,7 +31,9 @@ export default defineConfig({
         handler(_, bundle) {
           const html = bundle['index.html']
           const licenses = bundle[licenseFile]
-          if (html?.type !== 'asset' || licenses?.type !== 'asset') this.error('Missing HTML or licenses')
+          if (html?.type !== 'asset' || licenses?.type !== 'asset') {
+            this.error('Missing HTML or licenses')
+          }
           const font = new URL('LICENSE', import.meta.resolve('@fontsource-variable/dm-sans/package.json'))
           const notices = [
             readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8'),

@@ -26,14 +26,16 @@ export function FeatureSearch({
           value={value}
           onChange={(e) => set(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && results.length) select(results[0].id)
+            if (e.key === 'Enter' && results.length) {
+              select(results[0].id)
+            }
           }}
           placeholder="Search by name, module or source file…"
         />
       </div>
       <div className="results">
         {results.map((f) => (
-          <button key={f.id} onClick={() => select(f.id)}>
+          <button type="button" key={f.id} onClick={() => select(f.id)}>
             <Glyph name={f.icon} size={32} />
             <b>{f.name}</b>
             <span>{f.group}</span>

@@ -38,9 +38,12 @@ export function DecisionEditor({
   const f = p.features.find((n) => n.id === q.owner)!
   const onSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!answer.trim()) return setError('Describe what you decided.')
-    if (action === 'connect' && (!added.to || between(p, added.from, added.to)))
+    if (!answer.trim()) {
+      return setError('Describe what you decided.')
+    }
+    if (action === 'connect' && (!added.to || between(p, added.from, added.to))) {
       return setError('Choose a feature that is not already linked.')
+    }
     save(
       recordDecision(p, q, answer, action, { ...added, label: added.label.trim() || 'shares data' }),
       action === 'keep' ? 'Decision recorded' : 'Decision and link updated',

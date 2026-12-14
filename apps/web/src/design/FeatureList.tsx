@@ -12,7 +12,7 @@ export function FeatureList({
   selected,
 }: {
   p: Project
-  qs: Question[]
+  qs: Array<Question>
   select: (id: string) => void
   selected: string
 }) {
@@ -60,6 +60,7 @@ export function FeatureList({
           </div>
           {list.map((f) => (
             <button
+              type="button"
               className={'table-row ' + (selected === f.id ? 'selected' : '')}
               key={f.id}
               onClick={() => select(f.id)}

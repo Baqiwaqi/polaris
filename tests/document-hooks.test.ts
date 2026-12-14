@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { act, createElement } from 'react'
+import { act, createElement, createRef, useImperativeHandle } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { blank } from '#design/project.ts'
-import { serializeProject } from '#documents/files.ts'
+import { serializeProject, type ProjectFileHandle } from '#documents/files.ts'
 import type { Documents } from '#documents/types.ts'
 import { useDocuments } from '#documents/useDocuments.ts'
 
@@ -16,10 +16,11 @@ function documents() {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const onLoad = vi.fn<() => void>()
   const announce = vi.fn<(message: string) => void>()
-  let current: Documents
+  const documentsRef = createRef<Documents>()
   function View() {
-    current = useDocuments(onLoad, announce)
-    return createElement('input', { ref: current.input, type: 'file' })
+    const files = useDocuments(onLoad, announce)
+    useImperativeHandle(documentsRef, () => files)
+    return createElement('input', { ref: files.input, type: 'file' })
   }
   const root = createRoot(document.createElement('div'))
   act(() => root.render(createElement(View)))
@@ -29,7 +30,7 @@ function documents() {
   })
   return {
     get files() {
-      return current
+      return documentsRef.current!
     },
     onLoad,
     announce,
@@ -39,7 +40,8 @@ function documents() {
 function disk(name: string) {
   const file = { text: serializeProject(blank(name)) }
   const getFile = vi.fn<() => Promise<File>>(async () => new File([file.text], name))
-  const handle = {
+  const handle: ProjectFileHandle = {
+    kind: 'file',
     name,
     getFile,
     isSameEntry: async (other: FileSystemHandle) => handle === other,
@@ -52,9 +54,12 @@ function disk(name: string) {
         async close() {
           file.text = staged
         },
+        async abort() {
+          staged = ''
+        },
       }
     },
-  } as unknown as FileSystemFileHandle
+  }
   return { file, handle, getFile }
 }
 
@@ -102,6 +107,25 @@ test('save updates the baseline and Save As protects files owned by another open
   expect(view.files.issue).toBe('')
 })
 
+test('regaining focus while the file picker is open skips the background disk check', async () => {
+  const { handle, getFile } = disk('first.json')
+  vi.stubGlobal('showOpenFilePicker', async () => [handle])
+  const view = documents()
+  await act(async () => view.files.open())
+  getFile.mockClear()
+  vi.stubGlobal('showSaveFilePicker', async () => {
+    window.dispatchEvent(new Event('focus'))
+    throw new DOMException('Cancelled', 'AbortError')
+  })
+  await act(async () => view.files.save(true))
+  expect(getFile).not.toHaveBeenCalled()
+  expect(view.files.issue).toBe('')
+  await act(async () => {
+    window.dispatchEvent(new Event('focus'))
+  })
+  expect(getFile).toHaveBeenCalledOnce()
+})
+
 test('focus checks report inaccessible files and preserve a more specific reload error', async () => {
   const { handle, file, getFile } = disk('map.json')
   vi.stubGlobal('showOpenFilePicker', async () => [handle])
@@ -134,7 +158,7 @@ test('focus checks report inaccessible files and preserve a more specific reload
 test('the picker runs only once at a time and treats cancellation separately from permission errors', async () => {
   const view = documents()
   const picker = vi
-    .fn<() => Promise<FileSystemFileHandle[]>>()
+    .fn<() => Promise<Array<FileSystemFileHandle>>>()
     .mockRejectedValueOnce(new DOMException('Cancelled', 'AbortError'))
     .mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'))
   vi.stubGlobal('showOpenFilePicker', picker)
@@ -150,7 +174,7 @@ test('the picker runs only once at a time and treats cancellation separately fro
 })
 
 test('embedded sessions use the file input even when the browser exposes a picker', async () => {
-  const picker = vi.fn<() => Promise<FileSystemFileHandle[]>>()
+  const picker = vi.fn<() => Promise<Array<FileSystemFileHandle>>>()
   vi.stubGlobal('top', {})
   vi.stubGlobal('showOpenFilePicker', picker)
   const view = documents()
@@ -164,7 +188,7 @@ test('without pickers, a selected copy can be saved as JSON or exported as Markd
   vi.useFakeTimers()
   const view = documents()
   const select = vi.spyOn(view.files.input.current!, 'click').mockImplementation(() => {})
-  const downloads: string[] = []
+  const downloads: Array<string> = []
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     downloads.push(this.download)
   })
@@ -174,6 +198,9 @@ test('without pickers, a selected copy can be saved as JSON or exported as Markd
   const copy = new File([serializeProject(blank('Example'))], 'example.json')
   await act(async () => view.files.openCopy(copy))
   expect(view.files.active.label).toBe('Copy of example.json')
+  const opened = view.files.active
+  await act(async () => view.files.reload())
+  expect(view.files.active).toBe(opened)
   await act(async () => view.files.save())
   expect(view.files.active.label).toBe('JSON download')
   view.files.download(view.files.active.project, 'md')

@@ -21,11 +21,16 @@ export function createWorkspaceStore(project: Project, compact: boolean) {
       setCenter: (center) => set({ center }),
       setCompact: (compact) => set({ compact, details: !compact }),
       dismissPanel() {
-        if (get().compact) set({ details: false })
+        if (get().compact) {
+          set({ details: false })
+        }
       },
       closePanel() {
-        if (get().compact) set({ details: false })
-        else get().actions.select('')
+        if (get().compact) {
+          set({ details: false })
+        } else {
+          get().actions.select('')
+        }
       },
       open: (dialog) => set({ dialog }),
       close: () => set({ dialog: undefined }),
@@ -36,14 +41,18 @@ export function createWorkspaceStore(project: Project, compact: boolean) {
       undo(current) {
         const { past, future } = get()
         const previous = past.at(-1)
-        if (!previous) return
+        if (!previous) {
+          return
+        }
         set({ past: past.slice(0, -1), future: [...future, current] })
         return previous
       },
       redo(current) {
         const { past, future } = get()
         const next = future.at(-1)
-        if (!next) return
+        if (!next) {
+          return
+        }
         set({ past: [...past, current], future: future.slice(0, -1) })
         return next
       },

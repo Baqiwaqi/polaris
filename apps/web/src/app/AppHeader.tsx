@@ -64,18 +64,29 @@ export function AppHeader() {
     const blocked = dialogOpen || files.busy || event.defaultPrevented
     if (modifier && (key === 'o' || key === 's')) {
       event.preventDefault()
-      if (blocked) return
+      if (blocked) {
+        return
+      }
       closeMenu()
-      if (key === 's') void files.save(event.shiftKey)
-      else void files.open()
+      if (key === 's') {
+        void files.save(event.shiftKey)
+      } else {
+        void files.open()
+      }
       return
     }
-    if (blocked) return
+    if (blocked) {
+      return
+    }
     if (key === 'escape') {
       closeMenu()
-      if (!menu) select('')
+      if (!menu) {
+        select('')
+      }
     }
-    if (!modifier || (event.target as HTMLElement)?.closest('input,textarea,select')) return
+    if (!modifier || (event.target as HTMLElement)?.closest('input,textarea,select')) {
+      return
+    }
     if (key === 'k') {
       event.preventDefault()
       closeMenu()
@@ -83,8 +94,11 @@ export function AppHeader() {
     }
     if (key === 'z') {
       event.preventDefault()
-      if (event.shiftKey) redo?.()
-      else undo?.()
+      if (event.shiftKey) {
+        redo?.()
+      } else {
+        undo?.()
+      }
     }
   })
   useEffect(() => {

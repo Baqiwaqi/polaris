@@ -16,11 +16,17 @@ export function markdown(p: Project) {
   for (const done of [false, true]) {
     lines.push(done ? '## Design decisions' : '## Open design questions', '')
     const section = qs.filter((q) => Boolean(q.answer) === done)
-    if (!section.length) lines.push('None.', '')
+    if (!section.length) {
+      lines.push('None.', '')
+    }
     for (const q of section) {
       lines.push(`- **${titleOf(p, q.owner)}** · ${q.text}`)
-      if (q.reason) lines.push('  - Context · ' + q.reason.replaceAll('\n', '\n    '))
-      if (q.answer) lines.push('  - ' + q.answer.replaceAll('\n', '\n    '))
+      if (q.reason) {
+        lines.push('  - Context · ' + q.reason.replaceAll('\n', '\n    '))
+      }
+      if (q.answer) {
+        lines.push('  - ' + q.answer.replaceAll('\n', '\n    '))
+      }
     }
     lines.push('')
   }
@@ -37,8 +43,12 @@ export function markdown(p: Project) {
       '- Data · ' + (f.data || 'To be decided'),
       '- Interface · ' + (f.contract || 'To be decided'),
     )
-    if (f.implementation) lines.push('- Implementation · ' + f.implementation.replaceAll('\n', '\n  '))
-    for (const source of f.sources || []) lines.push('- Source · `' + source + '`')
+    if (f.implementation) {
+      lines.push('- Implementation · ' + f.implementation.replaceAll('\n', '\n  '))
+    }
+    for (const source of f.sources || []) {
+      lines.push('- Source · `' + source + '`')
+    }
     for (const l of p.links.filter((l) => l.from === f.id)) {
       const target = p.features.find((n) => n.id === l.to)!
       lines.push(
@@ -50,5 +60,5 @@ export function markdown(p: Project) {
     }
     lines.push('')
   }
-  return lines.join('\n').replace(/\n{3,}/g, '\n\n')
+  return lines.join('\n').replaceAll(/\n{3,}/g, '\n\n')
 }

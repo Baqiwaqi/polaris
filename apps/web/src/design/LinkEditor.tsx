@@ -19,7 +19,9 @@ export function LinkEditor({
   const invalid = duplicate && duplicate.id !== l.id
   function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (invalid || !l.from || !l.to || l.from === l.to) return
+    if (invalid || !l.from || !l.to || l.from === l.to) {
+      return
+    }
     const newLink = { ...l, label: l.label.trim() || 'uses', note: l.note.trim() }
     save(saveLink(p, newLink), exists ? 'Link updated' : 'Features linked')
   }

@@ -1,13 +1,22 @@
 import type { Feature, Link, Point, Project, Question } from '#design/project.ts'
+import type { Layout } from '#map/geometry.ts'
 import type { useMapCamera } from '#map/useMapCamera.ts'
 import type { useMapFilters } from '#map/useMapFilters.ts'
 import type { useMapTools } from '#map/useMapTools.ts'
 
 export type Layer = 'function' | 'tech'
 export type Tool = 'select' | 'pan' | 'connect'
+export type ToolState = { tool: Tool; start?: string; pointer?: Point }
 export type MapFocus = { id: string }
 export type Filter = 'all' | 'nearby' | 'questions' | `group:${string}`
 export type Camera = Point & { k: number }
+export type CameraState = {
+  manual: Camera | null
+  focus: MapFocus | null
+  layout: Layout
+  selected: string
+  featureCount: number
+}
 export type Gesture = {
   id: number
   feature?: Feature
@@ -27,7 +36,7 @@ export type CanvasProps = {
   select: (id: string) => void
   technical: boolean
   setLayer: (layer: Layer) => void
-  open: Question[]
+  open: Array<Question>
   question: (question: Question) => void
   search: () => void
   add: () => void

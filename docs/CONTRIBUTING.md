@@ -29,8 +29,6 @@ The [pnpm workspace](../pnpm-workspace.yaml) pins shared dependency ranges in it
 
 Run `pnpm check` to lint, check formatting, and type-check the project without changing files. Run `pnpm format` to apply Prettier. The sample designs and Markdown export keep the exact format produced by Polaris.
 
-Oxlint uses TypeScript type information to reject references marked `@deprecated`. The [lint configuration](../oxlint.config.ts) enables `typescript/no-deprecated` for both `pnpm lint` and individual files checked with `pnpm exec oxlint --deny-warnings <files>`.
-
 Run `pnpm verify` for the full CI workflow. It runs the code checks, validates the example designs and source paths, runs Vitest with coverage, builds both apps, and tests them in Electron and Chrome. Electron needs a display. On headless Linux with Xvfb installed, run `xvfb-run -a pnpm verify`.
 
 | Command                       | What it checks                                                                                         |
@@ -55,6 +53,22 @@ To refresh the [sample Markdown export](crm-design.md) after changing the CRM ex
 ```sh
 node --input-type=module -e "import { crm } from '#documents/examples.ts'; import { markdown } from '#documents/markdown.ts'; process.stdout.write(markdown(crm()))" > docs/crm-design.md
 ```
+
+### What Oxlint checks
+
+The [Polaris lint configuration](../oxlint.config.ts) extends the [standard NKZW preset](https://github.com/nkzw-tech/oxlint-config). The preset sets `correctness: 'off'` to select rules individually. Enabling the whole category would also select default rules from every active plugin. Polaris adds its own [import boundaries](#import-aliases), cycle checks, deprecated API checks and Vitest assertion settings.
+
+| Area        | Example of what the check catches                                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Imports     | A relative import or an import from `#map` in `shared`                                                                                     |
+| TypeScript  | A reference to a deprecated API such as `BeforeUnloadEvent.returnValue`, a Promise left unhandled, or a double assertion through `unknown` |
+| React       | A missing hook dependency, a synchronous state update inside an effect, or a native `<button>` without an explicit `type`                  |
+| Consistency | Missing braces on an `if` branch or `Feature[]` where the preset expects `Array<Feature>`                                                  |
+| Tests       | A focused `test.only` or more than two arguments passed to `expect`                                                                        |
+
+Run `pnpm exec oxlint --print-config` to see the merged rules and file overrides. The [type-aware checks](https://oxc.rs/docs/guide/usage/linter/type-aware) use the project's TypeScript information. The preset also enables compiler diagnostics and reports unused lint suppressions. The generated TanStack route tree is excluded.
+
+`pnpm lint` checks the repository and fails on warnings. To apply automatic fixes to one file, run `pnpm lint --fix apps/web/src/map/useMapTools.ts`. Review the diff, run Prettier on the edited file, then rerun `pnpm check` and the relevant tests. Prettier handles layout and spacing. Oxlint checks code patterns and TypeScript checks the types across both apps.
 
 ## Domain structure
 

@@ -20,7 +20,9 @@ export function ProjectEditor({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (value.trim()) save(value.trim())
+          if (value.trim()) {
+            save(value.trim())
+          }
         }}
       >
         <label>

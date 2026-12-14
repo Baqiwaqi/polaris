@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { Point } from '#design/project.ts'
 import type { Size } from '#map/geometry.ts'
-import type { Camera, CanvasProps, MapFilters } from '#map/types.ts'
+import type { Camera, CameraState, CanvasProps, MapFilters } from '#map/types.ts'
 import { compact, fit, normal, projectPoint, wheelScale, zoomAt } from '#map/viewport.ts'
 
 export function useMapCamera(
@@ -10,10 +10,32 @@ export function useMapCamera(
 ) {
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Size>({ w: 1000, h: 800 })
-  const [manual, setCamera] = useState<Camera | null>(null)
   const layout = size.w < 570 ? compact : normal
-  const camera = manual ?? fit(visible, size, layout)
+  const featureCount = p.features.length
+  const [view, setView] = useState<CameraState>({ manual: null, focus: null, layout, selected, featureCount })
+  const camera = view.manual ?? fit(visible, size, layout)
   const offset = { x: size.w / 2 - camera.x * camera.k, y: size.h / 2 - camera.y * camera.k }
+
+  function setCamera(manual: Camera | null) {
+    setView({ manual, focus, layout, selected, featureCount })
+  }
+  function reset() {
+    setCamera(null)
+  }
+
+  // Each focus request has its own identity, even when it targets the same card.
+  const neighborhoodChanged =
+    filter === 'nearby' && (selected !== view.selected || featureCount !== view.featureCount)
+  if (focus && focus !== view.focus) {
+    const feature = p.features.find((f) => f.id === focus.id)
+    if (feature && (view.manual || fit(p.features, size, layout).k < 0.7)) {
+      setCamera({ ...projectPoint(feature, layout), k: Math.max(camera.k, 1) })
+    } else {
+      reset()
+    }
+  } else if (view.manual && (layout !== view.layout || neighborhoodChanged)) {
+    reset()
+  }
 
   function point(event: { clientX: number; clientY: number }) {
     const rect = box.current!.getBoundingClientRect()
@@ -22,10 +44,6 @@ export function useMapCamera(
   function zoom(scale: number, anchor?: Point) {
     setCamera(zoomAt(camera, size, scale, anchor))
   }
-  function reset() {
-    setCamera(null)
-  }
-
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width: w, height: h } = entry.contentRect
@@ -34,24 +52,9 @@ export function useMapCamera(
     observer.observe(box.current!)
     return () => observer.disconnect()
   }, [])
-  useEffect(reset, [layout])
-  useEffect(() => {
-    if (filter === 'nearby') reset()
-  }, [filter, selected, p.features.length])
   useEffect(() => {
     onCenter({ x: camera.x / layout.sx, y: camera.y / layout.sy })
   }, [camera.x, camera.y, layout, onCenter])
-
-  // Only an explicit focus request should interrupt a manual pan or zoom.
-  const focusFeature = useEffectEvent((id: string) => {
-    const feature = p.features.find((f) => f.id === id)
-    if (!feature) return reset()
-    if (!manual && fit(p.features, size, layout).k >= 0.7) return
-    setCamera({ ...projectPoint(feature, layout), k: Math.max(camera.k, 1) })
-  })
-  useEffect(() => {
-    if (focus) focusFeature(focus.id)
-  }, [focus])
 
   const onWheel = useEffectEvent((event: WheelEvent) => {
     event.preventDefault()

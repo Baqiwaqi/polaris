@@ -8,18 +8,22 @@ export function hasChanges(doc: DocumentState) {
 }
 
 export function initialDocuments(legacy: string | null) {
-  const docs: DocumentState[] = []
+  const docs: Array<DocumentState> = []
   function add(project: Project, label: string) {
     docs.push({ key: docs.length, project, saved: project, label })
   }
   add(crm(), 'Example')
   add(polaris(), 'Code walkthrough')
-  if (!legacy) return docs
+  if (!legacy) {
+    return docs
+  }
 
   // Keep the previous workspace readable until the user saves each project as JSON.
   try {
     const old = JSON.parse(legacy)
-    if (!Array.isArray(old?.projects)) return docs
+    if (!Array.isArray(old?.projects)) {
+      return docs
+    }
     for (const entry of old.projects) {
       try {
         add(validateProject(entry), 'Previous version')
@@ -28,7 +32,9 @@ export function initialDocuments(legacy: string | null) {
       }
     }
     const last = docs.find((d) => d.key > 1 && d.project.id === old.active)
-    if (last) return [last, ...docs.filter((d) => d !== last)]
+    if (last) {
+      return [last, ...docs.filter((d) => d !== last)]
+    }
   } catch {
     // Invalid storage should not prevent opening the examples.
   }
