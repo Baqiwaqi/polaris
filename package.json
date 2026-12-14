@@ -1,33 +1,73 @@
 {
-  "name": "functiekaart",
+  "name": "polaris",
   "version": "1.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "tsc --noEmit && node build.mjs",
-    "test": "node --test tests/*.test.ts",
-    "test:ui": "node tests/ui.mjs",
-    "check": "node check.mjs"
-  },
-  "dependencies": {
-    "@fontsource-variable/dm-sans": "^5.3.1",
-    "lucide-react": "^1.91.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.0",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2"
-  },
+  "description": "Map software features, explore dependencies and trace design decisions back to code. Save your work as JSON.",
   "license": "MIT",
-  "description": "Een interactieve mindmap voor functioneel ontwerp, code en ontwerpbesluiten. Bewaar elk ontwerp als JSON.",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
+  },
+  "type": "module",
+  "imports": {
+    "#app/*": "./apps/web/src/app/*",
+    "#design/*": "./apps/web/src/design/*",
+    "#documents/*": "./apps/web/src/documents/*",
+    "#map/*": "./apps/web/src/map/*",
+    "#review/*": "./apps/web/src/review/*",
+    "#routeTree.gen.ts": "./apps/web/src/routeTree.gen.ts",
+    "#shared/*": "./apps/web/src/shared/*",
+    "#examples/*": "./examples/*",
+    "#schemas/*": "./schemas/*"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Baqiwaqi/functiekaart.git"
+    "url": "git+https://github.com/Baqiwaqi/polaris.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm dev:web",
+    "dev:web": "turbo run dev --filter=@polaris/web",
+    "dev:desktop": "turbo run dev --filter=@polaris/desktop",
+    "build": "turbo run build && pnpm typecheck",
+    "build:web": "turbo run build --filter=@polaris/web",
+    "build:desktop": "turbo run build --filter=@polaris/desktop",
+    "package:desktop": "turbo run package --filter=@polaris/desktop",
+    "preview": "pnpm --filter @polaris/web preview",
+    "lint": "oxlint --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit && pnpm --filter @polaris/desktop exec tsc --noEmit",
+    "check": "pnpm lint && pnpm format:check && pnpm typecheck",
+    "check:designs": "node scripts/check-designs.ts",
+    "test": "vitest run",
+    "test:watch": "vitest watch",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "node tests/ui.mjs",
+    "test:desktop": "turbo run test:desktop --filter=@polaris/desktop",
+    "verify": "pnpm check && pnpm check:designs --root . && pnpm test:coverage && pnpm test:desktop && pnpm test:ui"
+  },
+  "devDependencies": {
+    "@tanstack/react-router": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/coverage-v8": "^5.1.2",
+    "happy-dom": "^21.0.4",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "playwright-core": "catalog:",
+    "prettier": "^3.10.2",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "turbo": "2.11.14",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "^5.1.2"
   }
 }

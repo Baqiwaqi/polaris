@@ -8,9 +8,9 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "resolveJsonModule": true
   },
-  "include": ["src", "tests"]
+  "include": ["apps/web/src", "apps/web/*.config.ts", "scripts", "tests", "*.config.ts"]
 }

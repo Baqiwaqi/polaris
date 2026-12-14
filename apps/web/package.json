@@ -1,0 +1,47 @@
+{
+  "name": "@polaris/web",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./polaris.html": "./dist/polaris.html"
+  },
+  "imports": {
+    "#app/*": "./src/app/*",
+    "#design/*": "./src/design/*",
+    "#documents/*": "./src/documents/*",
+    "#map/*": "./src/map/*",
+    "#review/*": "./src/review/*",
+    "#routeTree.gen.ts": "./src/routeTree.gen.ts",
+    "#shared/*": "./src/shared/*",
+    "#examples/*": "@polaris/examples/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@polaris/examples": "workspace:*",
+    "@tanstack/react-router": "catalog:",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.91.0",
+    "radix-ui": "^1.8.4",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwind-merge": "^3.7.3",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.1",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

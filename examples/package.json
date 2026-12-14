@@ -1,0 +1,8 @@
+{
+  "name": "@polaris/examples",
+  "private": true,
+  "exports": {
+    "./crm.json": "./crm.json",
+    "./polaris.json": "./polaris.json"
+  }
+}

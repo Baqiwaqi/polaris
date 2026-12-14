@@ -1,7 +1,10 @@
 # Dependencies and generated caches
 node_modules/
-.npm/
+.pnpm-store/
 .cache/
+.tanstack/
+.turbo/
+/apps/desktop/release/
 dist/
 *.tsbuildinfo
 *.log
@@ -34,12 +37,15 @@ test-results/
 playwright-report/
 blob-report/
 
-# Keep personal designs and exports local. Only the two public examples ship.
-/ontwerpen/*
-!/ontwerpen/crm.json
-!/ontwerpen/functiekaart.json
+# Personal designs and exports
+/designs/
 /exports/
-/privé/
 /private/
+/examples/*
+!/examples/package.json
+!/examples/crm.json
+!/examples/polaris.json
 
-# index.html is the standalone app and is intentionally versioned.
+# Paths used by earlier versions
+/ontwerpen/
+/privé/

@@ -15,11 +15,22 @@
       "data": "features, links, positions",
       "contract": "select(id), move(id, point)",
       "sources": [
-        "src/Map.tsx#Canvas",
-        "src/geometry.ts#curve",
-        "src/App.tsx#App"
+        "apps/web/src/map/Canvas.tsx#Canvas",
+        "apps/web/src/map/MapScene.tsx#MapScene",
+        "apps/web/src/map/FeatureCard.tsx#FeatureCard",
+        "apps/web/src/map/MapLinks.tsx#Edge",
+        "apps/web/src/map/MapControls.tsx#MapControls",
+        "apps/web/src/map/MapToolbar.tsx#MapToolbar",
+        "apps/web/src/map/useMapCamera.ts#useMapCamera",
+        "apps/web/src/map/useMapFilters.ts#useMapFilters",
+        "apps/web/src/map/useMapTools.ts#useMapTools",
+        "apps/web/src/map/useMapGestures.ts#useMapGestures",
+        "apps/web/src/map/viewport.ts#fit",
+        "apps/web/src/map/geometry.ts#curve",
+        "apps/web/src/map/types.ts",
+        "apps/web/src/routes/_features/map.tsx#MapRoute"
       ],
-      "implementation": "Canvas converts stored positions into screen coordinates. While dragging, it uses a temporary position. Releasing a card commits the new position through move. Zooming leaves the saved design unchanged."
+      "implementation": "Canvas connects the map controls to the scene. While dragging a card, useMapGestures gives MapScene a temporary position for the card and its links. Releasing the card commits the new position through move. Panning and zooming change the camera and leave the saved design unchanged."
     },
     {
       "id": "features",
@@ -33,11 +44,16 @@
       "data": "feature, module, source references",
       "contract": "save(project, message, id)",
       "sources": [
-        "src/forms.tsx#FeatureEditor",
-        "src/model.ts#replace",
-        "src/views.tsx#Detail"
+        "apps/web/src/design/FeatureEditor.tsx#FeatureEditor",
+        "apps/web/src/shared/controls.tsx#Modal",
+        "apps/web/src/shared/ui/dialog.tsx#DialogContent",
+        "apps/web/src/design/project.ts#replace",
+        "apps/web/src/design/FeatureDetails.tsx#FeatureDetails",
+        "apps/web/src/app/workspace/useSelection.ts#useSelection",
+        "apps/web/src/routes/_features.tsx#FeaturePanel",
+        "apps/web/src/routes/_features/list.tsx#ListRoute"
       ],
-      "implementation": "FeatureEditor edits a local copy. When you apply changes, replace updates the feature with the same ID. New features get a new ID, so renaming a feature preserves its links."
+      "implementation": "The map and list share a detail panel through the _features layout. FeatureEditor edits a local copy. When you apply changes, replace updates the feature with the same ID. New features get a new ID, so renaming a feature preserves its links."
     },
     {
       "id": "links",
@@ -51,9 +67,9 @@
       "data": "feature ID, direction, link",
       "contract": "between(project, from, to)",
       "sources": [
-        "src/forms.tsx#LinkEditor",
-        "src/model.ts#between",
-        "src/model.ts#removeLink"
+        "apps/web/src/design/LinkEditor.tsx#LinkEditor",
+        "apps/web/src/design/project.ts#between",
+        "apps/web/src/design/project.ts#removeLink"
       ],
       "implementation": "The arrow points in one direction. The between function checks for links in both directions, so a pair of features can have only one link."
     },
@@ -69,9 +85,10 @@
       "data": "questions, features, links",
       "contract": "questionsFor(project)",
       "sources": [
-        "src/forms.tsx#QuestionEditor",
-        "src/model.ts#questionsFor",
-        "src/views.tsx#QuestionsView"
+        "apps/web/src/review/QuestionEditor.tsx#QuestionEditor",
+        "apps/web/src/review/questions.ts#questionsFor",
+        "apps/web/src/review/QuestionsView.tsx#QuestionsView",
+        "apps/web/src/routes/questions.tsx#QuestionsRoute"
       ],
       "implementation": "Each manual question belongs to a feature. A question about a link also references the other feature. Polaris computes suggestions for display and saves them only when you record a decision."
     },
@@ -87,9 +104,9 @@
       "data": "question, answer, link",
       "contract": "recordDecision(project, question, answer, action)",
       "sources": [
-        "src/forms.tsx#DecisionEditor",
-        "src/model.ts#recordDecision",
-        "tests/model.test.ts"
+        "apps/web/src/review/DecisionEditor.tsx#DecisionEditor",
+        "apps/web/src/review/questions.ts#recordDecision",
+        "tests/review.test.ts"
       ],
       "implementation": "The recordDecision function returns one updated project. You can undo both the answer and any link changes in one step."
     },
@@ -101,14 +118,32 @@
       "x": 0,
       "y": 220,
       "purpose": "Edit a design, switch between open projects and undo changes.",
-      "component": "App",
+      "component": "AppLayout",
       "data": "project, history",
       "contract": "commit, undo, redo",
       "sources": [
-        "src/App.tsx#App",
-        "src/documents.ts#useDocuments"
+        "apps/desktop/src/main.ts#openWindow",
+        "apps/web/src/app/AppLayout.tsx#AppLayout",
+        "apps/web/src/app/AppHeader.tsx#AppHeader",
+        "apps/web/src/app/assets/polaris.svg",
+        "apps/web/src/app/styles/globals.css",
+        "apps/web/src/app/styles/theme.css",
+        "apps/web/src/app/styles/layout.css",
+        "apps/web/src/app/ProjectMenu.tsx#ProjectMenu",
+        "apps/web/src/app/EditorDialogs.tsx#EditorDialogs",
+        "apps/web/src/app/router.ts#router",
+        "apps/web/src/routes/__root.tsx#Route",
+        "apps/web/src/app/Workspace.tsx#WorkspaceProvider",
+        "apps/web/src/app/workspace/store.ts#createWorkspaceStore",
+        "apps/web/src/app/workspace/types.ts",
+        "apps/web/src/app/workspace/useWorkspaceStore.ts#useWorkspaceStore",
+        "apps/web/src/app/workspace/useHistory.ts#useHistory",
+        "apps/web/src/app/workspace/useEditor.ts#useEditor",
+        "apps/web/src/documents/useOpenDocuments.ts#useOpenDocuments",
+        "apps/web/src/documents/useOpenDocuments.ts#useDocumentStatus",
+        "apps/web/src/documents/documentState.ts#hasChanges"
       ],
-      "implementation": "Applying an edit updates the open design and adds the previous version to its undo history. Save writes the current design to the file."
+      "implementation": "Electron loads the same offline editor as the browser and checks for unsaved changes when the window closes. TanStack Router matches the URL hash to a file in apps/web/src/routes. AppLayout keeps documents open while its Outlet displays the active view. WorkspaceProvider creates one Zustand store per editing session. The views share selection, dialogs and up to 60 undo steps. Switching projects or reloading a file starts a fresh session."
     },
     {
       "id": "files",
@@ -122,11 +157,15 @@
       "data": "project, JSON file",
       "contract": "readProject, writeProject",
       "sources": [
-        "src/documents.ts#useDocuments",
-        "src/files.ts#writeProject",
-        "src/model.ts#validateProject"
+        "apps/web/src/documents/useDocuments.ts#useDocuments",
+        "apps/web/src/documents/useFileOperations.ts#useFileOperations",
+        "apps/web/src/documents/useFileOperations.ts#useFileConflict",
+        "apps/web/src/documents/types.ts",
+        "apps/web/src/documents/DocumentControls.tsx#DocumentControls",
+        "apps/web/src/documents/files.ts#writeProject",
+        "apps/web/src/design/validation.ts#validateProject"
       ],
-      "implementation": "When a file opens, Polaris keeps the original text. Before writing, it compares that text with the file on disk. A difference stops the save so you can choose which version to keep."
+      "implementation": "When a file opens, Polaris keeps the original text. The useFileConflict hook checks for external edits when the window regains focus. Before writing, writeProject checks the file again. A difference stops the save so you can choose which version to keep."
     },
     {
       "id": "export",
@@ -140,8 +179,8 @@
       "data": "project, source references",
       "contract": "markdown(project)",
       "sources": [
-        "src/model.ts#markdown",
-        "src/documents.ts#download"
+        "apps/web/src/documents/markdown.ts#markdown",
+        "apps/web/src/documents/browserFiles.ts#download"
       ],
       "implementation": "The export includes unsaved changes and groups outgoing links by feature. Polaris downloads the document as a separate file."
     }

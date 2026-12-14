@@ -25,7 +25,28 @@
         "id": { "$ref": "#/$defs/text" },
         "name": { "$ref": "#/$defs/text" },
         "group": { "$ref": "#/$defs/text", "description": "Module" },
-        "icon": { "enum": ["quote", "people", "receipt", "box", "contact", "payment", "bell", "mail", "task", "folder", "building", "calendar", "chart", "gear", "shield", "cloud", "tag", "globe"] },
+        "icon": {
+          "enum": [
+            "quote",
+            "people",
+            "receipt",
+            "box",
+            "contact",
+            "payment",
+            "bell",
+            "mail",
+            "task",
+            "folder",
+            "building",
+            "calendar",
+            "chart",
+            "gear",
+            "shield",
+            "cloud",
+            "tag",
+            "globe"
+          ]
+        },
         "x": { "$ref": "#/$defs/coordinate" },
         "y": { "$ref": "#/$defs/coordinate" },
         "purpose": { "type": "string", "description": "What can the user do?" },
@@ -36,7 +57,7 @@
           "type": "array",
           "items": { "$ref": "#/$defs/text" },
           "description": "Paths relative to the repository root, optionally followed by #symbol.",
-          "examples": [["src/model.ts#questionsFor", "tests/model.test.ts"]]
+          "examples": [["apps/web/src/review/questions.ts#questionsFor", "tests/review.test.ts"]]
         },
         "implementation": { "type": "string", "description": "How does the code implement this behavior?" }
       }
@@ -49,8 +70,14 @@
         "from": { "$ref": "#/$defs/text", "description": "Source feature ID." },
         "to": { "$ref": "#/$defs/text", "description": "Related feature ID." },
         "label": { "type": "string" },
-        "kind": { "enum": ["direct", "loose"], "description": "A direct link requires immediate processing. A loose link allows processing later." },
-        "note": { "type": "string", "description": "How the link works and any agreements about its behavior." }
+        "kind": {
+          "enum": ["direct", "loose"],
+          "description": "A direct link requires immediate processing. A loose link allows processing later."
+        },
+        "note": {
+          "type": "string",
+          "description": "How the link works and any agreements about its behavior."
+        }
       }
     },
     "question": {
@@ -63,7 +90,10 @@
         "link": { "$ref": "#/$defs/text", "description": "ID of the associated link." },
         "text": { "$ref": "#/$defs/text" },
         "reason": { "type": "string" },
-        "answer": { "type": "string", "description": "The decision and its rationale. Omit for open questions." }
+        "answer": {
+          "type": "string",
+          "description": "The decision and its rationale. Omit for open questions."
+        }
       }
     }
   }

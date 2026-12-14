@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+apps/web/src/routeTree.gen.ts
+
+# These files must match the JSON and Markdown exports byte for byte.
+examples/*.json
+!examples/package.json
+docs/crm-design.md
