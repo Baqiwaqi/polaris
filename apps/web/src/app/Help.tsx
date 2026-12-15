@@ -1,6 +1,18 @@
-import { ArrowRight, CircleHelp, FileText, Link2, MousePointer2, Plus, Search } from 'lucide-react'
+import { ArrowRight, CircleHelp, FileText, Link2, FolderOpen, MousePointer2 } from 'lucide-react'
 import { Modal } from '#shared/controls.tsx'
+import { modifierKey } from '#controls/shortcuts.ts'
 import { Button } from '#shared/ui/button.tsx'
+
+const shortcuts = [
+  ['Add feature', 'N'],
+  ['Link features', 'L'],
+  ['Open JSON', `${modifierKey} O`],
+  ['Save JSON', `${modifierKey} S`],
+  ['Find feature', `${modifierKey} K`],
+  ['Undo', `${modifierKey} Z`],
+  ['Fit to screen', '0'],
+  ['Stop linking', 'Esc'],
+]
 
 export function Help({ close }: { close: () => void }) {
   return (
@@ -8,11 +20,13 @@ export function Help({ close }: { close: () => void }) {
       <div className="guide">
         <p>
           <MousePointer2 />
-          Click a feature to see its details. Drag a card to move it or drag the background to pan the map.
+          Click a feature to see its details. Drag a card to move it, drag the background to pan and scroll to
+          zoom.
         </p>
         <p>
           <Link2 />
-          Select the chain icon, then click two features to link them. Click a line to edit the link.
+          Select a feature, press L and choose the other feature. You can also click the chain icon and pick
+          both features. Click a line to edit a link. In the List, press L to open the link form.
         </p>
         <p>
           <ArrowRight />A solid line shows a direct link. A dashed line shows a loose link where the next step
@@ -29,15 +43,20 @@ export function Help({ close }: { close: () => void }) {
           functions you reviewed.
         </p>
         <p>
-          <Plus />
-          Use Save (Ctrl S or ⌘ S) to write your map to JSON. Use Open to read an existing file. Choose Reload
-          file to load changes made outside Polaris.
+          <FolderOpen />
+          Open and save projects as JSON. Choose Reload file to load changes made outside Polaris.
         </p>
-        <p>
-          <Search />
-          Scroll to zoom. Press 0 to fit all features on screen. Search with Ctrl K or ⌘ K. Undo a change with
-          Ctrl Z or ⌘ Z.
-        </p>
+        <h3>Keyboard shortcuts</h3>
+        <dl className="shortcuts">
+          {shortcuts.map(([action, keys]) => (
+            <div key={action}>
+              <dt>{action}</dt>
+              <dd>
+                <kbd>{keys}</kbd>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
       <div className="form-end">
         <span className="spacer" />

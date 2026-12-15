@@ -17,6 +17,7 @@ import { ProjectMenu } from '#app/ProjectMenu.tsx'
 import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
 import { useHistory } from '#app/workspace/useHistory.ts'
+import { hasCommandModifier, isTyping, modifierKey } from '#controls/shortcuts.ts'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -59,12 +60,12 @@ export function AppHeader() {
     dismissPanel()
   }
   const shortcuts = useEffectEvent((event: KeyboardEvent) => {
-    const modifier = event.ctrlKey || event.metaKey
+    const modifier = hasCommandModifier(event)
     const key = event.key.toLowerCase()
     const blocked = dialogOpen || files.busy || event.defaultPrevented
-    if (modifier && (key === 'o' || key === 's')) {
+    if (modifier && ((key === 'o' && !event.shiftKey) || key === 's')) {
       event.preventDefault()
-      if (blocked) {
+      if (blocked || event.repeat) {
         return
       }
       closeMenu()
@@ -84,7 +85,7 @@ export function AppHeader() {
         select('')
       }
     }
-    if (!modifier || (event.target as HTMLElement)?.closest('input,textarea,select')) {
+    if (!modifier || isTyping(event)) {
       return
     }
     if (key === 'k') {
@@ -146,7 +147,8 @@ export function AppHeader() {
           variant="outline"
           className="file-action"
           aria-label="Open JSON"
-          title="Open JSON (Ctrl O)"
+          title={`Open JSON (${modifierKey} O)`}
+          aria-keyshortcuts="Control+O Meta+O"
           onClick={files.open}
         >
           <FolderOpen />
@@ -156,7 +158,8 @@ export function AppHeader() {
           variant="outline"
           className={'file-action' + (files.dirty ? ' changed' : '')}
           aria-label="Save"
-          title="Save as JSON (Ctrl S)"
+          title={`Save as JSON (${modifierKey} S)`}
+          aria-keyshortcuts="Control+S Meta+S"
           onClick={() => files.save()}
         >
           <Save />
@@ -174,7 +177,13 @@ export function AppHeader() {
           </DropdownMenuTrigger>
           <ExportMenu />
         </DropdownMenu>
-        <Button className="add-feature" onClick={addFeature} aria-label="Add feature">
+        <Button
+          className="add-feature"
+          onClick={addFeature}
+          aria-label="Add feature"
+          title="Add feature (N)"
+          aria-keyshortcuts="N"
+        >
           <Plus />
           <span>Feature</span>
         </Button>

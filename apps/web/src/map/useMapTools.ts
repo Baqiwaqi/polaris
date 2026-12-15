@@ -1,25 +1,44 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { between, type Point } from '#design/project.ts'
+import { isTyping } from '#controls/shortcuts.ts'
+import { between, hasFeaturePair, type Point } from '#design/project.ts'
+import { useFeatureShortcuts } from '#design/useFeatureShortcuts.ts'
 import type { CanvasProps, MapCamera, MapFilters, Tool, ToolState } from '#map/types.ts'
 
 export function useMapTools(
-  { p, select, editLink, connect }: Pick<CanvasProps, 'p' | 'select' | 'editLink' | 'connect'>,
+  { p, selected, select, editLink, connect, add, busy, onLinkStart }: CanvasProps,
   view: MapCamera,
   { visible, setFilter }: MapFilters,
 ) {
   const [{ tool, start, pointer }, setTool] = useState<ToolState>({ tool: 'select' })
   const [space, setSpace] = useState(false)
 
-  if (start && !visible.some((feature) => feature.id === start)) {
+  const canLink = hasFeaturePair(p)
+  if (tool === 'connect' && (!canLink || (start && !visible.some((feature) => feature.id === start)))) {
     setTool({ tool: 'select' })
   }
 
-  function changeTool(next: Tool) {
-    if (next === 'connect') {
-      setFilter('all')
-    }
+  function changeTool(next: Exclude<Tool, 'connect'>) {
     setTool({ tool: next })
   }
+  function toggleLink(from?: string) {
+    if (!canLink) {
+      return
+    }
+    if (tool === 'connect') {
+      return changeTool('select')
+    }
+    onLinkStart()
+    setFilter('all')
+    setTool({ tool: 'connect', start: from })
+  }
+  useFeatureShortcuts({
+    busy,
+    add() {
+      changeTool('select')
+      add()
+    },
+    link: () => toggleLink(p.features.find((feature) => feature.id === selected)?.id),
+  })
   function previewLink(point: Point) {
     setTool({ tool: 'connect', start, pointer: point })
   }
@@ -40,14 +59,20 @@ export function useMapTools(
   }
 
   const keydown = useEffectEvent((event: KeyboardEvent) => {
-    if (document.querySelector('[role="dialog"], [role="menu"]') || event.ctrlKey || event.metaKey) {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      document.querySelector('[role="dialog"], [role="menu"]')
+    ) {
       return
     }
     if (event.key === 'Escape') {
       return changeTool('select')
     }
     const target = event.target as Element | null
-    if (target?.closest?.('input,textarea,select,button')) {
+    if (isTyping(event) || target?.closest?.('button')) {
       return
     }
     if (event.code === 'Space') {
@@ -81,5 +106,15 @@ export function useMapTools(
     }
   }, [])
 
-  return { tool, panning: space || tool === 'pan', start, pointer, previewLink, changeTool, choose }
+  return {
+    tool,
+    panning: space || tool === 'pan',
+    start,
+    pointer,
+    previewLink,
+    changeTool,
+    choose,
+    canLink,
+    toggleLink,
+  }
 }

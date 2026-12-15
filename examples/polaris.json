@@ -39,12 +39,13 @@
       "icon": "folder",
       "x": -350,
       "y": 0,
-      "purpose": "Describe what a feature does and record where to find its implementation.",
+      "purpose": "Press N to add a feature. Describe what a feature does and record where to find its implementation.",
       "component": "FeatureEditor",
-      "data": "feature, module, source references",
+      "data": "feature, module, source references, keyboard shortcut",
       "contract": "save(project, message, id)",
       "sources": [
         "apps/web/src/design/FeatureEditor.tsx#FeatureEditor",
+        "apps/web/src/design/useFeatureShortcuts.ts#useFeatureShortcuts",
         "apps/web/src/shared/controls.tsx#Modal",
         "apps/web/src/shared/ui/dialog.tsx#DialogContent",
         "apps/web/src/design/project.ts#replace",
@@ -62,9 +63,9 @@
       "icon": "gear",
       "x": 350,
       "y": 0,
-      "purpose": "Choose which features work together, in which direction and whether the next step can wait.",
+      "purpose": "Select a feature, press L and choose the other feature on the map. In the List, L opens the link form. Choose the direction and whether the next step can wait.",
       "component": "LinkEditor",
-      "data": "feature ID, direction, link",
+      "data": "feature ID, direction, link, keyboard shortcut",
       "contract": "between(project, from, to)",
       "sources": [
         "apps/web/src/design/LinkEditor.tsx#LinkEditor",
@@ -152,9 +153,9 @@
       "icon": "receipt",
       "x": -350,
       "y": 220,
-      "purpose": "Open a design from the repository and save changes to the same file.",
+      "purpose": "Open a design with Ctrl O and save with Ctrl S. Use ⌘ on Mac.",
       "component": "useDocuments",
-      "data": "project, JSON file",
+      "data": "project, JSON file, keyboard shortcut",
       "contract": "readProject, writeProject",
       "sources": [
         "apps/web/src/documents/useDocuments.ts#useDocuments",
@@ -163,7 +164,8 @@
         "apps/web/src/documents/types.ts",
         "apps/web/src/documents/DocumentControls.tsx#DocumentControls",
         "apps/web/src/documents/files.ts#writeProject",
-        "apps/web/src/design/validation.ts#validateProject"
+        "apps/web/src/design/validation.ts#validateProject",
+        "apps/web/src/controls/shortcuts.ts#hasCommandModifier"
       ],
       "implementation": "When a file opens, Polaris keeps the original text. The useFileConflict hook checks for external edits when the window regains focus. Before writing, writeProject checks the file again. A difference stops the save so you can choose which version to keep."
     },

@@ -1,4 +1,5 @@
 import { Check, CodeXml, Layers3, Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { modifierKey } from '#controls/shortcuts.ts'
 import type { CanvasProps, Filter, MapFilters } from '#map/types.ts'
 import { Button } from '#shared/ui/button.tsx'
 import {
@@ -68,7 +69,7 @@ export function MapControls({
           <Layers3 />
           <h2>Start with one feature</h2>
           <p>What can a user do in {p.name}?</p>
-          <Button onClick={add}>
+          <Button onClick={add} title="Add feature (N)" aria-keyshortcuts="N">
             <Plus />
             Add feature
           </Button>
@@ -88,7 +89,7 @@ export function MapControls({
         <button type="button" className="floating search-btn" onClick={search} aria-label="Find feature">
           <Search />
           <span>Search</span>
-          <kbd>{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
+          <kbd>{modifierKey} K</kbd>
         </button>
         <FilterMenu filters={filters} selected={selected} fit={fit} />
       </div>

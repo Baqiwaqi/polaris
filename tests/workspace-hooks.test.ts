@@ -69,6 +69,37 @@ async function workspace() {
   }
 }
 
+function press(key: string, options: KeyboardEventInit) {
+  const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key, ...options })
+  act(() => {
+    document.body.dispatchEvent(event)
+  })
+  return event.defaultPrevented
+}
+
+test('file shortcuts open, save and save as once, respecting dialogs and other key combinations', async ({
+  onTestFinished,
+}) => {
+  const view = await workspace()
+  onTestFinished(view.unmount)
+  const open = vi.spyOn(view.current.files, 'open').mockResolvedValue()
+  const save = vi.spyOn(view.current.files, 'save').mockResolvedValue()
+  expect(press('o', { ctrlKey: true })).toBe(true)
+  expect(press('s', { metaKey: true })).toBe(true)
+  expect(press('S', { ctrlKey: true, shiftKey: true })).toBe(true)
+  expect(press('s', { ctrlKey: true, repeat: true })).toBe(true)
+  expect(press('o', { ctrlKey: true, altKey: true })).toBe(false)
+  expect(press('o', { ctrlKey: true, shiftKey: true })).toBe(false)
+  expect(press('s', { ctrlKey: true, isComposing: true })).toBe(false)
+  expect(press('s', {})).toBe(false)
+  act(view.current.editor.addFeature)
+  expect(press('o', { metaKey: true })).toBe(true)
+  expect(press('s', { ctrlKey: true })).toBe(true)
+  expect(open).toHaveBeenCalledOnce()
+  expect(save.mock.calls).toEqual([[false], [true]])
+  expect(view.current.dialog?.kind).toBe('feature')
+})
+
 test('editor actions use the latest map center without updating the selection', async ({
   onTestFinished,
 }) => {
@@ -92,6 +123,29 @@ test('editor actions use the latest map center without updating the selection', 
   act(() => editor.confirmDelete(item))
   expect(view.current.dialog).toEqual({ kind: 'confirm', item })
   act(editor.close)
+  expect(view.current.dialog).toBeUndefined()
+})
+
+test('adding a link uses the current selection and checks for available targets', async ({
+  onTestFinished,
+}) => {
+  const view = await workspace()
+  onTestFinished(view.unmount)
+  const { project, selection, editor } = view.current
+  act(editor.addLink)
+  expect(view.current.dialog).toMatchObject({ kind: 'link', value: { from: 'quote', to: '' } })
+  act(editor.close)
+  act(() => selection.select(''))
+  act(editor.addLink)
+  expect(view.current.dialog).toMatchObject({ kind: 'link', value: { from: '', to: '' } })
+  const [link] = project.links
+  const pair = project.features.filter((feature) => feature.id === link.from || feature.id === link.to)
+  act(() => view.current.commit({ ...project, features: pair, links: [link] }, ''))
+  act(() => selection.select(link.from))
+  act(view.current.editor.addLink)
+  expect(view.current.dialog).toBeUndefined()
+  act(() => view.current.commit(blank('Empty'), ''))
+  act(view.current.editor.addLink)
   expect(view.current.dialog).toBeUndefined()
 })
 

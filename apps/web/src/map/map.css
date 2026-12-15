@@ -224,7 +224,7 @@
   font-weight: 450;
   padding: 0 10px 0 13px;
 }
-kbd {
+.search-btn kbd {
   font:
     500 11.5px 'DM Sans',
     sans-serif;
@@ -397,7 +397,7 @@ kbd {
     gap: 6px;
   }
   .search-btn span,
-  kbd {
+  .search-btn kbd {
     display: none;
   }
   .search-btn,

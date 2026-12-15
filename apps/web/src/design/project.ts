@@ -85,6 +85,8 @@ export const adjacent = (p: Project, id: string) => p.links.filter((l) => l.from
 export const between = (p: Project, a: string, b: string) =>
   p.links.find((l) => (l.from === a && l.to === b) || (l.from === b && l.to === a))
 export const key = (s: string) => s.trim().toLocaleLowerCase('en')
+export const hasFeaturePair = (p: Project) => p.features.length >= 2
+
 export function replace<T extends { id: string }>(all: Array<T>, value: T) {
   return all.some((f) => f.id === value.id)
     ? all.map((f) => (f.id === value.id ? value : f))

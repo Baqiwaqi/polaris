@@ -14,6 +14,7 @@
   "type": "module",
   "imports": {
     "#app/*": "./apps/web/src/app/*",
+    "#controls/*": "./apps/web/src/controls/*",
     "#design/*": "./apps/web/src/design/*",
     "#documents/*": "./apps/web/src/documents/*",
     "#map/*": "./apps/web/src/map/*",

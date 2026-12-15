@@ -49,6 +49,7 @@ export function LinkEditor({
         <label>
           Link label
           <Input
+            data-focus
             maxLength={48}
             value={l.label}
             onChange={(e) => set({ ...l, label: e.target.value })}

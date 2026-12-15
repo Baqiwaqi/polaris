@@ -51,14 +51,7 @@ export default function Canvas(props: CanvasProps) {
         filters={filters}
         fit={view.reset}
       />
-      <MapToolbar
-        view={view}
-        tools={tools}
-        canLink={props.p.features.length >= 2}
-        undo={props.undo}
-        redo={props.redo}
-        help={props.help}
-      />
+      <MapToolbar view={view} tools={tools} undo={props.undo} redo={props.redo} help={props.help} />
     </div>
   )
 }

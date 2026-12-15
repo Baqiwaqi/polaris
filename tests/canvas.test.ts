@@ -26,6 +26,8 @@ function mountCanvas() {
   const project = crm()
   const props = {
     p: project,
+    busy: false,
+    onLinkStart: vi.fn<Props['onLinkStart']>(),
     selected: 'quote',
     technical: false,
     focus: null,
@@ -115,6 +117,82 @@ test('the link tool previews a line, edits an existing link and starts new links
   click('Link features')
   key('Escape')
   expect(canvas.querySelector('.link-instruction')).toBeNull()
+})
+
+test('L starts at the selected feature, even with keyboard focus on a card', async () => {
+  const { props, card, canvas, key, filter } = mountCanvas()
+  await filter('Selection and links')
+  act(() => {
+    card('quote').dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'l' }))
+  })
+  expect(canvas.querySelector('.link-instruction')?.textContent).toContain('Choose the second feature')
+  act(() => card('task').click())
+  expect(props.connect).toHaveBeenCalledExactlyOnceWith('quote', 'task')
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+  key('l')
+  act(() => card('people').click())
+  expect(props.editLink).toHaveBeenCalledExactlyOnceWith(props.p.links[0])
+})
+
+test('L lets you choose both features without a selection and cancels on L or Escape', () => {
+  const { props, card, canvas, key, render } = mountCanvas()
+  render({ selected: '' })
+  key('l')
+  expect(canvas.querySelector('.link-instruction')?.textContent).toContain('Choose the first feature')
+  act(() => card('task').click())
+  act(() => card('receipt').click())
+  expect(props.connect).toHaveBeenCalledExactlyOnceWith('task', 'receipt')
+  key('l')
+  key('l')
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+  key('l')
+  key('Escape')
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+  render({ p: { ...props.p, features: props.p.features.slice(0, 1), links: [] } })
+  key('l')
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+})
+
+test('N leaves the link tool and opens the feature editor once', () => {
+  const { props, canvas, key } = mountCanvas()
+  key('l')
+  key('n')
+  expect(props.add).toHaveBeenCalledOnce()
+  expect(canvas.querySelector('.link-instruction')).toBeNull()
+})
+
+test('feature shortcuts leave typing, menus, dialogs and modified keystrokes alone', () => {
+  const { props, canvas, key, render } = mountCanvas()
+  for (const tag of ['input', 'textarea', 'select', 'div']) {
+    const field = document.createElement(tag)
+    if (tag === 'div') {
+      field.contentEditable = 'true'
+    }
+    canvas.append(field)
+    act(() => {
+      field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'n' }))
+    })
+    field.remove()
+  }
+  for (const role of ['menu', 'dialog']) {
+    const overlay = document.createElement('div')
+    overlay.setAttribute('role', role)
+    canvas.append(overlay)
+    key('l')
+    overlay.remove()
+    expect(canvas.querySelector('.link-instruction')).toBeNull()
+  }
+  act(() => {
+    for (const flag of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey', 'repeat', 'isComposing']) {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'n', [flag]: true }))
+    }
+    const handled = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'n' })
+    handled.preventDefault()
+    document.body.dispatchEvent(handled)
+  })
+  render({ busy: true })
+  key('n')
+  expect(props.add).not.toHaveBeenCalled()
 })
 
 test('starting again on the same feature discards the previous link preview', () => {

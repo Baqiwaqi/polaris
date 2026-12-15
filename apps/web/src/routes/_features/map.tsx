@@ -8,16 +8,18 @@ import Canvas from '#map/Canvas.tsx'
 export const Route = createFileRoute('/_features/map')({ component: MapRoute })
 
 function MapRoute() {
-  const { project, openQuestions } = useWorkspace()
+  const { project, openQuestions, files } = useWorkspace()
   const { selected, select } = useSelection()
   const { technical, setLayer } = useLayer()
   const focus = useWorkspaceState((s) => s.focus)
-  const { setCenter } = useWorkspaceActions()
+  const { setCenter, dismissPanel } = useWorkspaceActions()
   const editor = useEditor()
   const { commit, undo, redo } = useHistory()
   return (
     <Canvas
       p={project}
+      busy={files.busy}
+      onLinkStart={dismissPanel}
       selected={selected}
       select={select}
       technical={technical}

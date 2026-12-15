@@ -154,7 +154,7 @@ export function FeatureDetails({
               <h3>Links</h3>
               <span className="count">{links.length}</span>
               <span className="spacer" />
-              <IconButton label="Add link" onClick={addLink}>
+              <IconButton label="Add link" title="Link from this feature (L)" onClick={addLink}>
                 <Plus />
               </IconButton>
             </div>

@@ -4,7 +4,7 @@ import { useEditor } from '#app/workspace/useEditor.ts'
 import { useHistory } from '#app/workspace/useHistory.ts'
 import { useFeaturePanel, useLayer } from '#app/workspace/useSelection.ts'
 import { FeatureDetails } from '#design/FeatureDetails.tsx'
-import { adjacent, between, removeFeature } from '#design/project.ts'
+import { adjacent, removeFeature } from '#design/project.ts'
 
 export const Route = createFileRoute('/_features')({ component: FeaturesLayout })
 
@@ -18,7 +18,7 @@ function FeaturesLayout() {
 }
 
 function FeaturePanel() {
-  const { project, questions, announce } = useWorkspace()
+  const { project, questions } = useWorkspace()
   const { inspected: feature, select, dismissPanel, closePanel } = useFeaturePanel()
   const { layer, technical, setLayer } = useLayer()
   const editor = useEditor()
@@ -29,15 +29,6 @@ function FeaturePanel() {
   }
 
   const { id, name } = feature
-  function newLink() {
-    if (project.features.length < 2) {
-      return announce('Add a second feature first.')
-    }
-    if (!project.features.some((f) => id !== f.id && !between(project, f.id, id))) {
-      return announce('This feature is already linked to every other feature.')
-    }
-    editor.connect(id)
-  }
   function remove() {
     const count = adjacent(project, id).length
     editor.confirmDelete({
@@ -59,7 +50,7 @@ function FeaturePanel() {
       edit={() => editor.open({ kind: 'feature', value: feature })}
       remove={remove}
       editLink={editor.editLink}
-      addLink={newLink}
+      addLink={editor.addLink}
       showQuestion={editor.decide}
       addQuestion={() => editor.ask(id)}
       close={closePanel}

@@ -33,8 +33,9 @@ export default defineConfig({
   },
   overrides: [
     domain('shared'),
-    domain('design', 'shared'),
-    domain('map', 'design', 'shared'),
+    domain('controls'),
+    domain('design', 'controls', 'shared'),
+    domain('map', 'design', 'controls', 'shared'),
     domain('review', 'design', 'shared'),
     domain('documents', 'design', 'review', 'examples', 'shared'),
   ],

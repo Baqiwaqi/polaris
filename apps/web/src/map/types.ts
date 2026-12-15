@@ -32,6 +32,8 @@ export type MapTools = ReturnType<typeof useMapTools>
 
 export type CanvasProps = {
   p: Project
+  busy: boolean
+  onLinkStart: () => void
   selected: string
   select: (id: string) => void
   technical: boolean

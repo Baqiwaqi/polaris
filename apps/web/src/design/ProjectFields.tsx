@@ -46,7 +46,12 @@ export function FeatureSelect({
   return (
     <label>
       {label}
-      <NativeSelect required value={value} onChange={(e) => change(e.target.value)}>
+      <NativeSelect
+        required
+        data-focus={!value || undefined}
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      >
         <option value="" disabled>
           Choose feature
         </option>

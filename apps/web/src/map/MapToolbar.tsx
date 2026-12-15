@@ -37,16 +37,14 @@ function ZoomControls({ view }: { view: MapCamera }) {
 export function MapToolbar({
   view,
   tools,
-  canLink,
   undo,
   redo,
   help,
 }: Pick<CanvasProps, 'undo' | 'redo' | 'help'> & {
   view: MapCamera
   tools: MapTools
-  canLink: boolean
 }) {
-  const { tool, start, panning, changeTool } = tools
+  const { tool, start, panning, changeTool, canLink, toggleLink } = tools
   const reset = () => changeTool('select')
   return (
     <>
@@ -60,9 +58,12 @@ export function MapToolbar({
         </IconButton>
         <IconButton
           label="Link features"
+          title="Link features (L starts from selection)"
+          aria-keyshortcuts="L"
+          aria-pressed={tool === 'connect'}
           disabled={!canLink}
           className={tool === 'connect' ? 'active' : ''}
-          onClick={() => changeTool(tool === 'connect' ? 'select' : 'connect')}
+          onClick={() => toggleLink()}
         >
           <Link2 />
         </IconButton>
@@ -75,10 +76,15 @@ export function MapToolbar({
         </IconButton>
       </div>
       {tool === 'connect' && (
-        <div className="overlay link-instruction floating">
+        <div className="overlay link-instruction floating" role="status">
           <ArrowUpRight />
           {start ? 'Choose the second feature' : 'Choose the first feature'}
-          <IconButton label="Stop linking" onClick={reset}>
+          <IconButton
+            label="Stop linking"
+            title="Stop linking (Esc)"
+            aria-keyshortcuts="Escape"
+            onClick={reset}
+          >
             <X />
           </IconButton>
         </div>
