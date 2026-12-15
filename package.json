@@ -1,7 +1,7 @@
 {
   "name": "polaris",
   "version": "1.0.0",
-  "description": "Map software features, explore dependencies and trace design decisions back to code. Save your work as JSON.",
+  "description": "Describe software features and show how they connect on a visual map. Save your work as JSON.",
   "license": "MIT",
   "private": true,
   "packageManager": "pnpm@12.26.0",
@@ -18,9 +18,8 @@
     "#design/*": "./apps/web/src/design/*",
     "#documents/*": "./apps/web/src/documents/*",
     "#map/*": "./apps/web/src/map/*",
-    "#review/*": "./apps/web/src/review/*",
     "#routeTree.gen.ts": "./apps/web/src/routeTree.gen.ts",
-    "#shared/*": "./apps/web/src/shared/*",
+    "#shadcn/*": "./apps/web/src/shadcn/*",
     "#examples/*": "./examples/*",
     "#schemas/*": "./schemas/*"
   },
@@ -61,6 +60,7 @@
     "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
+    "idb-keyval": "catalog:",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "playwright-core": "catalog:",

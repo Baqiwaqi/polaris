@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ArrowRightLeft, Trash2 } from 'lucide-react'
-import { between, saveLink, type Link } from '#design/project.ts'
+import { IconButton } from '#controls/IconButton.tsx'
+import { Modal, ModalFooter } from '#controls/Modal.tsx'
+import { canLink, saveLink, type Link } from '#design/project.ts'
 import { FeatureSelect, LinkType, type EditorProps } from '#design/ProjectFields.tsx'
-import { Footer, IconButton, Modal } from '#shared/controls.tsx'
-import { Input } from '#shared/ui/input.tsx'
-import { Textarea } from '#shared/ui/textarea.tsx'
+import { Input } from '#shadcn/ui/input.tsx'
+import { Textarea } from '#shadcn/ui/textarea.tsx'
 
 export function LinkEditor({
   p,
@@ -15,11 +16,10 @@ export function LinkEditor({
 }: EditorProps & { link: Link; remove: () => void }) {
   const [l, set] = useState(link)
   const exists = p.links.some((el) => el.id === l.id)
-  const duplicate = between(p, l.from, l.to)
-  const invalid = duplicate && duplicate.id !== l.id
+  const valid = canLink(p, l.from, l.to, l.id)
   function submit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (invalid || !l.from || !l.to || l.from === l.to) {
+    if (!valid) {
       return
     }
     const newLink = { ...l, label: l.label.trim() || 'uses', note: l.note.trim() }
@@ -41,7 +41,7 @@ export function LinkEditor({
           </IconButton>
           <FeatureSelect p={p} label="To" value={l.to} change={(to) => set({ ...l, to })} exclude={l.from} />
         </div>
-        {invalid && (
+        {l.from && l.to && !valid && (
           <p className="error" role="alert">
             These features are already linked. Click the line to edit the link.
           </p>
@@ -66,12 +66,12 @@ export function LinkEditor({
             placeholder="What does one feature pass to the other?"
           />
         </label>
-        <Footer
+        <ModalFooter
           cancel={close}
           submit={exists ? 'Apply' : 'Link'}
           extra={
             exists && (
-              <IconButton className="red" label="Delete link" onClick={remove}>
+              <IconButton className="text-destructive" label="Delete link" onClick={remove}>
                 <Trash2 />
               </IconButton>
             )

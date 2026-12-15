@@ -22,21 +22,21 @@ The [pnpm workspace](../pnpm-workspace.yaml) pins shared dependency ranges in it
 [Turborepo](../turbo.json) follows the dependency from desktop to web. Run `pnpm build` to build both apps and check their types.
 
 - `pnpm build:web` creates `apps/web/dist/polaris.html` with the editor, both [example designs](../examples/package.json), styles, icons, fonts, and license notices. Open it directly to test offline use, or run `pnpm preview` to serve the build locally.
-- `pnpm build:desktop` builds web first and prepares `apps/desktop/dist/`. The [Electron main process](../apps/desktop/src/main.ts) serves the bundled HTML at `polaris://app/`. It restricts file access to JSON files selected through Chromium and handles the unsaved changes prompt. Keep the renderer sandboxed and use the existing document hooks for both platforms.
+- `pnpm build:desktop` builds web first and prepares `apps/desktop/dist/`. The [Electron main process](../apps/desktop/src/main.ts) serves the bundled HTML at `polaris://app/` and handles the unsaved changes prompt. The [preload script](../apps/desktop/src/preload.cts) exposes project storage operations to the sandboxed renderer. The [desktop storage code](../apps/desktop/src/storage.ts) owns the native pickers, default folder and file access. It returns IDs for JSON files the user selected or Polaris created.
 - `pnpm package:desktop` bundles the compiled files with Electron for the current machine in `apps/desktop/release/`. This is a local, unsigned distribution. Keep the executable and its resources together.
 
 ## Verify a change
 
 Run `pnpm check` to lint, check formatting, and type-check the project without changing files. Run `pnpm format` to apply Prettier. The sample designs and Markdown export keep the exact format produced by Polaris.
 
-Run `pnpm verify` for the full CI workflow. It runs the code checks, validates the example designs and source paths, runs Vitest with coverage, builds both apps, and tests them in Electron and Chrome. Electron needs a display. On headless Linux with Xvfb installed, run `xvfb-run -a pnpm verify`.
+Run `pnpm verify` for the full CI workflow. It runs the code checks, validates the example designs, runs Vitest with coverage, builds both apps, and tests them in Electron and Chrome. Electron needs a display. On headless Linux with Xvfb installed, run `xvfb-run -a pnpm verify`.
 
 | Command                       | What it checks                                                                                         |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `pnpm lint`                   | JavaScript and TypeScript with Oxlint                                                                  |
 | `pnpm format:check`           | Formatting with Prettier                                                                               |
 | `pnpm typecheck`              | TypeScript types in the app, scripts, tests, and configuration files                                   |
-| `pnpm check:designs --root .` | The example designs and their source paths                                                             |
+| `pnpm check:designs --root .` | The example designs, including links and question ownership                                            |
 | `pnpm build`                  | TypeScript types and both application builds                                                           |
 | `pnpm test`                   | Run the Vitest suite once for project rules, map geometry, file operations, exports, and the CLI       |
 | `pnpm test:watch`             | Rerun affected Vitest tests as files change                                                            |
@@ -60,7 +60,7 @@ The [Polaris lint configuration](../oxlint.config.ts) extends the [standard NKZW
 
 | Area        | Example of what the check catches                                                                                                          |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Imports     | A relative import or an import from `#map` in `shared`                                                                                     |
+| Imports     | A relative import, a map import in `controls`, or a Polaris control imported by a shadcn primitive                                         |
 | TypeScript  | A reference to a deprecated API such as `BeforeUnloadEvent.returnValue`, a Promise left unhandled, or a double assertion through `unknown` |
 | React       | A missing hook dependency, a synchronous state update inside an effect, or a native `<button>` without an explicit `type`                  |
 | Consistency | Missing braces on an `if` branch or `Feature[]` where the preset expects `Array<Feature>`                                                  |
@@ -72,7 +72,7 @@ Run `pnpm exec oxlint --print-config` to see the merged rules and file overrides
 
 ## Domain structure
 
-Polaris has one [project vocabulary](../GLOSSARY.md). Start with the behavior you want to change. Each folder under `apps/web/src/` owns its rules, React UI, and styles. The [Polaris walkthrough](../examples/polaris.json) links the running app to these files.
+Polaris has one [project vocabulary](../GLOSSARY.md). Start with the behavior you want to change. Each folder under `apps/web/src/` owns its rules, React UI, and styles. The [Polaris example](../examples/polaris.json) maps the features of the editor.
 
 | Folder       | Responsibility                                                        | Start here                                                                                                                                                    |
 | ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,9 +80,10 @@ Polaris has one [project vocabulary](../GLOSSARY.md). Start with the behavior yo
 | `review/`    | Suggested questions, decisions and their effects on links             | [Questions](../apps/web/src/review/questions.ts), [decision editor](../apps/web/src/review/DecisionEditor.tsx)                                                |
 | `map/`       | Card placement, line routing, zoom and gestures                       | [Canvas](../apps/web/src/map/Canvas.tsx), [gestures](../apps/web/src/map/useMapGestures.ts), [geometry](../apps/web/src/map/geometry.ts)                      |
 | `documents/` | Open projects, file conflicts, JSON and Markdown                      | [Open documents](../apps/web/src/documents/useDocuments.ts), [files](../apps/web/src/documents/files.ts), [Markdown](../apps/web/src/documents/markdown.ts)   |
-| `app/`       | Navigation, selection, history, dialogs and layout across views       | [Layout](../apps/web/src/app/AppLayout.tsx), [router](../apps/web/src/app/router.ts), [editing session](../apps/web/src/app/Workspace.tsx)                    |
+| `app/`       | Navigation, selection, history, dialogs and layout across views       | [Layout](../apps/web/src/app/AppLayout.tsx), [router](../apps/web/src/app/router.ts), [editing session](../apps/web/src/app/workspace/Workspace.tsx)          |
 | `routes/`    | Map URL paths to domain views and share layouts between views         | [Root route](../apps/web/src/routes/__root.tsx), [feature panel](../apps/web/src/routes/_features.tsx), [map route](../apps/web/src/routes/_features/map.tsx) |
-| `shared/`    | Reusable controls that work without project data                      | [Controls](../apps/web/src/shared/controls.tsx)                                                                                                               |
+| `controls/`  | Polaris controls used across domains without project data             | [Modal and ModalFooter](../apps/web/src/controls/Modal.tsx), [IconButton](../apps/web/src/controls/IconButton.tsx)                                            |
+| `shadcn/`    | Local shadcn/ui primitives and their dependencies                     | [Primitives](../apps/web/src/shadcn/ui/), [class merging](../apps/web/src/shadcn/cn.ts)                                                                       |
 
 ### Placing a change
 
@@ -90,9 +91,9 @@ Polaris has one [project vocabulary](../GLOSSARY.md). Start with the behavior yo
 - Keep dependencies one-way. `review` and `map` use `design`. `documents` uses `design` and reads `review` for the Markdown export. `app` connects them through props and callbacks.
 - Add each view as a file in [apps/web/src/routes](../apps/web/src/routes). Use `useWorkspace()` to read the active project and its questions. Connect the view to the [workspace hooks](../apps/web/src/app/workspace/) for selection, editor actions and history.
 - Put views that share the feature panel under [`_features/`](../apps/web/src/routes/_features). This layout renders its child through `<Outlet />` and adds no URL segment. [Questions](../apps/web/src/routes/questions.tsx) sits directly under the root. Hash history keeps links working offline.
-- Keep domain-specific UI with its owner even when another view uses it. For example, the decision editor reuses the [feature picker](../apps/web/src/design/ProjectFields.tsx) from `design`. Move a control to `shared` when multiple domains use it and it needs no domain imports.
+- Reuse code from the domain that owns it. For example, the decision editor imports the feature picker and the map legend imports the link kind label from [design](../apps/web/src/design/ProjectFields.tsx). Keep their styles in [design.css](../apps/web/src/design/design.css). Apply the same rule to hooks, types, helpers, and assets. Avoid general-purpose folders such as `shared/` or `utils/`.
 - Use lowercase folder names. Name a React file after its main component, such as `FeatureEditor.tsx`. Use descriptive names for rules, such as `questions.ts`.
-- Test rules through their public functions in `tests/<domain>.test.ts` with Vitest. Test browser interactions in [tests/ui.mjs](../tests/ui.mjs). When moving files, update source references in the walkthrough, README, schema examples and browser tests.
+- Test rules through their public functions in `tests/<domain>.test.ts` with Vitest. Test browser interactions in [tests/ui.mjs](../tests/ui.mjs). Keep the examples, README and browser tests in sync with the editor.
 
 For example, a new reason to suggest a question belongs in `review/questions.ts` with a case in `tests/review.test.ts`. Changing where its marker appears on a card belongs in [FeatureCard](../apps/web/src/map/FeatureCard.tsx) or [map.css](../apps/web/src/map/map.css).
 
@@ -100,15 +101,21 @@ Keep camera calculations in [viewport.ts](../apps/web/src/map/viewport.ts). The 
 
 ### UI and assets
 
-Start with the [shared controls](../apps/web/src/shared/controls.tsx) for dialogs, icon buttons, and form actions. They compose the [shadcn/ui primitives](../apps/web/src/shared/ui/) that Polaris owns. Keep primitive filenames in kebab case, such as `dropdown-menu.tsx`. Compose them in the domain that owns the interaction.
+Start new UI in the domain that owns the interaction. Reuse [Modal and ModalFooter](../apps/web/src/controls/Modal.tsx) for dialogs and form actions and [IconButton](../apps/web/src/controls/IconButton.tsx) for labeled icon buttons. For example, [EditorDialogs](../apps/web/src/app/EditorDialogs.tsx) owns the delete confirmation and the [workspace](../apps/web/src/app/workspace/types.ts) owns the deletion request.
+
+Move a control to `controls/` only when multiple domains use it and it works without domain data or behavior. Reserve `shadcn/` for the [local primitives](../apps/web/src/shadcn/ui/) and their dependencies. Oxlint limits internal imports in controls to `#controls/` and `#shadcn/`. Primitives can only use `#shadcn/`.
+
+Keep primitive filenames in kebab case, such as `dropdown-menu.tsx`. To add a primitive, follow these steps.
 
 1. Preview a new component with `pnpm --dir apps/web dlx shadcn@4.24.1 add <component> --dry-run`. Check the paths in [components.json](../apps/web/components.json) and review any dependencies. Omit `--dry-run` to add it. Preserve local customizations when the CLI proposes replacing a file.
-2. Use `#shared/ui/<component>.tsx` for imports and `cn` from `#shared/lib/utils.ts` to merge Tailwind classes. If the CLI installs the standalone `cn` package, update its imports and run `pnpm --filter @polaris/web remove cn`. Use utilities such as `bg-primary` and `text-primary-foreground` from the [Polaris theme](../apps/web/src/app/styles/theme.css). Keep the app shell in [layout.css](../apps/web/src/app/styles/layout.css) and domain styles beside their views.
+2. Use `#shadcn/ui/<component>.tsx` for imports and `cn` from `#shadcn/cn.ts` to merge Tailwind classes. If the CLI installs the standalone `cn` package, update its imports and run `pnpm --filter @polaris/web remove cn`. Use utilities such as `bg-primary` and `text-primary-foreground` from the [Polaris theme](../apps/web/src/app/styles/theme.css). Keep the app shell in [layout.css](../apps/web/src/app/styles/layout.css) and domain styles beside their views.
 3. Keep fonts and images local. Reference assets from source so Vite embeds them like the [Polaris logo](../apps/web/src/app/assets/polaris.svg). Run `pnpm verify` and check keyboard focus and the mobile layout in the offline build.
 
 ### Workspace state
 
-The [document hook](../apps/web/src/documents/useDocuments.ts) connects [open projects](../apps/web/src/documents/useOpenDocuments.ts) to [file operations and conflict checks](../apps/web/src/documents/useFileOperations.ts). The open projects outlive the editing session. [WorkspaceProvider](../apps/web/src/app/Workspace.tsx) creates a [Zustand store](../apps/web/src/app/workspace/store.ts) for each session. Switching views keeps the session. Switching projects or reloading a file starts a new one.
+The [storage settings](../apps/web/src/documents/StorageSettings.tsx) apply across projects. Electron keeps the folder and auto-save preference in its user data directory. Browsers with a folder picker keep a directory handle and the preference in IndexedDB. [Document storage](../apps/web/src/documents/storage.ts) selects the destination for new files. Keep the existing file and conflict checks for later saves.
+
+The [document hook](../apps/web/src/documents/useDocuments.ts) connects [open projects](../apps/web/src/documents/useOpenDocuments.ts) to [file operations and conflict checks](../apps/web/src/documents/useFileOperations.ts). The open projects outlive the editing session. [WorkspaceProvider](../apps/web/src/app/workspace/Workspace.tsx) creates a [Zustand store](../apps/web/src/app/workspace/store.ts) for each session. Switching views keeps the session. Switching projects or reloading a file starts a new one.
 
 - Use `useWorkspaceState` with a selector for the value a view needs. Keep form drafts and gestures local to their UI.
 - Commit project changes through [useHistory](../apps/web/src/app/workspace/useHistory.ts). The document holds the current version and the store keeps up to 60 undo steps.
@@ -127,14 +134,14 @@ import type { Project } from '#design/project.ts'
 import { questionsFor } from '#review/questions.ts'
 ```
 
-When adding a domain, register its alias in both manifests and declare its dependencies in [oxlint.config.ts](../oxlint.config.ts). Run `pnpm lint` to check aliases, dependency directions, and cycles. Keep source references in project data as repository paths, such as `apps/web/src/review/questions.ts#questionsFor`.
+When adding a domain, register its alias in both manifests and declare its dependencies in [oxlint.config.ts](../oxlint.config.ts). Run `pnpm lint` to check aliases, dependency directions, and cycles.
 
 ## Working with project data
 
 Keep personal designs in `designs/` and exports in `exports/`. Git ignores both directories. Both JSON designs exported by [the examples workspace](../examples/package.json) ship inside every build, so use fictional data there.
 
-To validate your own design, run `pnpm check:designs designs/my-project.json`. Add `--root /path/to/project` to check that each source file exists inside that directory.
+To validate your own design, run `pnpm check:designs designs/my-project.json`. Without file arguments, the checker reads the bundled examples. Use `--root /path/to/project` to check the examples in another checkout.
 
-When changing the file format, update the [schema](../schemas/polaris.schema.json), runtime validation, and round-trip tests together. Preserve existing project IDs, source references, and user-written text. The legacy storage key in [useOpenDocuments.ts](../apps/web/src/documents/useOpenDocuments.ts) lets users recover older maps when their browser still exposes that storage.
+When changing the file format, update the [schema](../schemas/polaris.schema.json), runtime validation, and round-trip tests together. Preserve project IDs, descriptions, tags, links, questions and decisions. The legacy storage key in [useOpenDocuments.ts](../apps/web/src/documents/useOpenDocuments.ts) lets users recover older maps when their browser still exposes that storage.
 
 For a bug report, include your browser, the steps to reproduce the issue, and what you expected to happen. A small example using fictional data helps reproduce issues with a specific map.

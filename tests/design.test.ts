@@ -1,11 +1,79 @@
 import { expect, test } from 'vitest'
 import { batchAdd, parseEntries } from '#design/paste.ts'
-import { matchesFeature, removeFeature, removeLink, saveLink } from '#design/project.ts'
+import {
+  canLink,
+  featureTags,
+  hasFeaturePair,
+  matchesFeature,
+  moduleNames,
+  removeFeature,
+  removeLink,
+  saveLink,
+  type Project,
+} from '#design/project.ts'
 import { validateProject } from '#design/validation.ts'
 import { crm, polaris } from '#documents/examples.ts'
 
-test('changing a link keeps its questions until its endpoints change or the link is removed', () => {
+test('modules keep their first appearance and exact spelling across the editor, list and map', () => {
+  const [first, second] = crm().features
+  expect(moduleNames([])).toEqual([])
+  expect(moduleNames([first, second, first, { ...second, group: 'sales' }])).toEqual([
+    'Relationships',
+    'Sales',
+    'sales',
+  ])
+})
+
+test('linking needs another feature and an unused pair in either direction', () => {
   const project = crm()
+  const link = project.links[0]
+  const pair = project.features.filter((f) => f.id === link.from || f.id === link.to)
+  const single = { ...project, features: pair.slice(0, 1), links: [] }
+  expect(hasFeaturePair(single)).toBe(false)
+  expect(canLink(single, pair[0].id)).toBe(false)
+
+  const unlinked = { ...single, features: pair }
+  expect(hasFeaturePair(unlinked)).toBe(true)
+  expect(canLink(unlinked, link.from)).toBe(true)
+  expect(canLink(unlinked, link.from, link.to)).toBe(true)
+  expect(canLink(unlinked, link.from, link.from)).toBe(false)
+  expect(canLink(unlinked, 'missing', link.to)).toBe(false)
+  expect(canLink(unlinked, link.from, 'missing')).toBe(false)
+  expect(canLink(unlinked, link.from, '')).toBe(false)
+
+  const linked = saveLink(unlinked, link)
+  expect(hasFeaturePair(linked)).toBe(true)
+  expect(canLink(linked, link.from)).toBe(false)
+  expect(canLink(linked, link.to)).toBe(false)
+  expect(canLink(linked, link.to, link.from)).toBe(false)
+  expect(canLink(linked, link.to, link.from, link.id)).toBe(true)
+  expect(saveLink(linked, { ...link, id: 'duplicate' })).toBe(linked)
+})
+
+test('editing a link cannot take a pair that belongs to a different link', () => {
+  const project = crm()
+  const [first, second] = project.links
+  const changed = { ...first, from: second.to, to: second.from }
+  expect(canLink(project, changed.from, changed.to, first.id)).toBe(false)
+  expect(saveLink(project, changed)).toBe(project)
+})
+
+function legacyProject() {
+  const questions: NonNullable<Project['questions']> = [
+    { id: 'accept', owner: 'quote', other: 'receipt', link: 'quote-receipt', text: 'When to invoice?' },
+    {
+      id: 'invoice',
+      owner: 'receipt',
+      other: 'payment',
+      link: 'receipt-payment',
+      text: 'When is an invoice paid?',
+    },
+  ]
+  return { ...crm(), questions }
+}
+
+test('changing a link keeps its questions until its endpoints change or the link is removed', () => {
+  const project = legacyProject()
   const question = project.questions.find((q) => q.id === 'accept')!
   const link = project.links.find((l) => l.id === question.link)!
   const edited = saveLink(project, { ...link, label: 'after delivery' })
@@ -14,7 +82,7 @@ test('changing a link keeps its questions until its endpoints change or the link
   const reversed = saveLink(edited, { ...link, from: link.to, to: link.from })
   const removed = removeLink(edited, link.id)
   for (const updated of [reversed, removed]) {
-    expect(validateProject(updated).questions.find((q) => q.id === question.id)).toEqual({
+    expect(validateProject(updated).questions?.find((q) => q.id === question.id)).toEqual({
       ...question,
       link: undefined,
     })
@@ -23,7 +91,7 @@ test('changing a link keeps its questions until its endpoints change or the link
 })
 
 test('removing a feature drops its links and related questions while preserving unrelated decisions', () => {
-  const p = crm()
+  const p = legacyProject()
   const invoice = p.questions.find((q) => q.id === 'invoice')!
   invoice.answer = 'Require full payment.'
   p.questions.push({ id: 'delivery', owner: 'mail', link: 'quote-mail', text: 'When should we send it?' })
@@ -36,36 +104,41 @@ test('removing a feature drops its links and related questions while preserving 
   expect(p).toEqual(original)
 })
 
-test('search finds a feature by its source symbol and implementation notes', () => {
+test('search matches feature names, modules, descriptions and tags', () => {
   const project = polaris()
   const search = (term: string) => project.features.filter((f) => matchesFeature(f, term)).map((f) => f.id)
-  expect(search('  GEOMETRY.TS#Curve  ')).toEqual(['map'])
-  expect(search('temporary position')).toEqual(['map'])
-  expect(search('apps/web/src/routes/_features/map.tsx')).toEqual(['map'])
-  expect(search('apps/web/src/map/useMapGestures.ts#useMapGestures')).toEqual(['map'])
-  expect(search('apps/web/src/map/MapLinks.tsx#Edge')).toEqual(['map'])
-  expect(search('apps/web/src/routes/_features/list.tsx')).toEqual(['features'])
-  expect(search('apps/web/src/shared/ui/dialog.tsx#DialogContent')).toEqual(['features'])
-  expect(search('apps/web/src/app/styles/theme.css')).toEqual(['project'])
-  expect(search('apps/web/src/app/assets/polaris.svg')).toEqual(['project'])
-  expect(search('apps/web/src/app/workspace/useHistory.ts#useHistory')).toEqual(['project'])
-  expect(search('apps/web/src/app/workspace/useSelection.ts#useSelection')).toEqual(['features'])
-  expect(search('apps/web/src/documents/useOpenDocuments.ts')).toEqual(['project'])
-  expect(search('apps/web/src/documents/useFileOperations.ts#useFileConflict')).toEqual(['files'])
-  expect(search('apps/web/src/documents/browserFiles.ts#download')).toEqual(['export'])
-  expect(search('apps/web/src/app/AppLayout.tsx')).toEqual(['project'])
-  expect(search('apps/desktop/src/main.ts#openWindow')).toEqual(['project'])
+  expect(search('  MIND MAP  ')).toEqual(['map', 'export'])
+  expect(search('PNG')).toEqual(['export'])
+  expect(search('manage')).toEqual(['project', 'files', 'export'])
+  expect(search('undo changes')).toEqual(['project'])
   expect(search('keyboard shortcut')).toEqual(['features', 'links', 'files'])
   expect(search('press N')).toEqual(['features'])
   expect(search('press L')).toEqual(['links'])
   expect(search('Ctrl S')).toEqual(['files'])
-  expect(search('missing.ts')).toEqual([])
+  expect(search('show on map')).toEqual(['list'])
+  expect(search('connections')).toEqual(['filters'])
+  expect(search('questions')).toEqual([])
+  expect(search('startup')).toEqual(['project'])
+  expect(search('storage')).toEqual(['files'])
+  expect(search('CLAUDE.md')).toEqual(['files'])
+  expect(search('polaris-design')).toEqual(['files'])
+  expect(search('rename a project')).toEqual(['files'])
+  expect(search('missing')).toEqual([])
+})
+
+test('tags keep the first spelling and accept separators from older designs', () => {
+  expect(featureTags(' Customer, email address; customer\nEmail Address, , Quote ')).toEqual([
+    'Customer',
+    'email address',
+    'Quote',
+  ])
+  expect(featureTags('')).toEqual([])
 })
 
 test('a pasted list preserves the existing design and skips duplicate names', () => {
   const p = crm()
   const { entries, skipped, problems } = parseEntries(
-    'Name | Module | Purpose | Data\n- Customers\n- Contracts\n2. contracts\nMembers\tAdmin\tManage members\tmember, address',
+    'Name | Module | Description | Tags\n- Customers\n- Contracts\n2. contracts\nMembers\tAdmin\tManage members\tmember, address',
     p.features,
   )
   expect(skipped).toBe(2)
@@ -102,6 +175,7 @@ test('pasting a Markdown table reports original line numbers and keeps usable ro
 test.each([
   ['a null project', null, /does not contain a project/],
   ['an empty object', {}, /id and a name/],
+  ['invalid legacy questions', { ...crm(), questions: null }, /questions must be an array/],
   ['a string in suggestions', { ...crm(), suggestions: 'false' }, /suggestions/],
   ['a missing link list', { ...crm(), links: null }, /links must be an array/],
   ['a null feature', { ...crm(), features: [null] }, /features\[0\].+id/],
@@ -111,7 +185,7 @@ test.each([
 })
 
 test.each(['features', 'links', 'questions'] as const)('rejects duplicate IDs in %s', (field) => {
-  const p = crm()
+  const p = legacyProject()
   expect(() => validateProject({ ...p, [field]: [...p[field], p[field][0]] })).toThrow(
     'Duplicate id in ' + field,
   )
@@ -123,7 +197,7 @@ test.each([
   [{ icon: 'missing' }, /icon/],
   [{ group: '  ' }, /name and a group/],
   [{ purpose: 42 }, /purpose/],
-  [{ implementation: null }, /implementation/],
+  [{ data: null }, /data/],
 ])('rejects invalid feature fields %o', (fields, message) => {
   const p = crm()
   Object.assign(p.features[0], fields)
@@ -157,7 +231,7 @@ test.each([
   [{ link: 'missing' }, /link does not match/],
   [{ answer: false }, /optional fields/],
 ])('rejects invalid question fields %o', (fields, message) => {
-  const p = crm()
+  const p = legacyProject()
   Object.assign(p.questions[0], fields)
   expect(() => validateProject(p)).toThrow(message)
 })

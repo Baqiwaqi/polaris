@@ -127,25 +127,7 @@
   letter-spacing: -0.012em;
   font-weight: 450;
 }
-.node-text .code-name {
-  font-size: 15px;
-  letter-spacing: -0.026em;
-}
 
-.question-dot {
-  position: absolute;
-  right: -8px;
-  top: -9px;
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--background);
-  box-shadow: 0 1px 4px #6845131f;
-  font-size: 15px;
-}
-.question-dot:hover {
-  background: #ffbc31;
-  transform: scale(1.09);
-}
 .dim {
   opacity: 0.24;
 }
@@ -178,29 +160,11 @@
   padding: 4px;
   gap: 2px;
 }
-.layers {
-  top: 22px;
-  left: 23px;
-}
-.layers button,
-.search-btn,
-.filter-btn {
-  color: #5d6678;
-  gap: 8px;
-  line-height: 1;
-  font-size: 13.5px;
-  height: 33px;
-  padding: 0 13px;
-  border-radius: 7px;
-}
-.layers button svg,
 .map-find svg {
   width: 17px;
   height: 17px;
 }
-.floating button.active,
-.filter-btn.filtered,
-.floating button.active:hover:not(:disabled) {
+.filter-btn.filtered {
   color: var(--primary);
   background: #eaf0ff;
   font-weight: 620;
@@ -214,6 +178,8 @@
 }
 .search-btn,
 .filter-btn {
+  line-height: 1;
+  font-size: 13.5px;
   height: 42px;
   border-radius: 10px;
   cursor: pointer;
@@ -236,6 +202,7 @@
   margin-left: 12px;
 }
 .filter-btn {
+  gap: 8px;
   min-width: 43px;
   padding: 0 10px;
   color: #4f5c72;
@@ -358,12 +325,6 @@
 .small-map .node-text span {
   display: none;
 }
-.small-map .question-dot {
-  width: 23px;
-  height: 23px;
-  font-size: 13px;
-  right: -6px;
-}
 @container (max-width:780px) {
   .legend span {
     display: none;
@@ -382,15 +343,6 @@
   }
 }
 @container (max-width:590px) {
-  .layers {
-    left: 12px;
-    top: 15px;
-  }
-  .layers button {
-    font-size: 12px;
-    padding: 0 9px;
-    gap: 5px;
-  }
   .map-find {
     right: 12px;
     top: 15px;
@@ -435,12 +387,6 @@
   }
 }
 @container (max-width:380px) {
-  .layers button {
-    padding: 0 8px;
-  }
-  .layers svg {
-    display: none;
-  }
   .zoom-value {
     display: none;
   }

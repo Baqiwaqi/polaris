@@ -1,4 +1,4 @@
-import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/Workspace.tsx'
+import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/workspace/Workspace.tsx'
 import type { Project } from '#design/project.ts'
 
 export function useHistory() {

@@ -1,4 +1,3 @@
-# Dependencies and generated caches
 node_modules/
 .pnpm-store/
 .cache/
@@ -9,7 +8,6 @@ dist/
 *.tsbuildinfo
 *.log
 
-# Local settings and credentials
 .env
 .env.*
 !.env.example
@@ -21,7 +19,6 @@ dist/
 *.local.json
 *.local.md
 
-# Editors, local tools and OS metadata
 .idea/
 .vscode/
 .taste-skill/
@@ -31,13 +28,11 @@ Thumbs.db
 *.swp
 *~
 
-# Test output
 coverage/
 test-results/
 playwright-report/
 blob-report/
 
-# Personal designs and exports
 /designs/
 /exports/
 /private/
@@ -46,6 +41,5 @@ blob-report/
 !/examples/crm.json
 !/examples/polaris.json
 
-# Paths used by earlier versions
 /ontwerpen/
 /privé/

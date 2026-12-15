@@ -7,7 +7,7 @@ import { useMapFilters } from '#map/useMapFilters.ts'
 import { useMapGestures } from '#map/useMapGestures.ts'
 import { useMapTools } from '#map/useMapTools.ts'
 import { compact } from '#map/viewport.ts'
-import { cn } from '#shared/lib/utils.ts'
+import { cn } from '#shadcn/cn.ts'
 
 export default function Canvas(props: CanvasProps) {
   const filters = useMapFilters(props)
@@ -32,20 +32,18 @@ export default function Canvas(props: CanvasProps) {
     >
       <MapScene
         p={props.p}
-        selected={props.selected}
-        technical={props.technical}
-        question={props.question}
+        active={tools.start || props.selected}
         editLink={props.editLink}
-        view={view}
+        offset={view.offset}
+        scale={view.camera.k}
+        layout={view.layout}
         filters={filters}
-        tools={tools}
+        preview={tools.pointer}
         drag={drag}
       />
       <MapControls
         p={props.p}
         selected={props.selected}
-        technical={props.technical}
-        setLayer={props.setLayer}
         search={props.search}
         add={props.add}
         filters={filters}

@@ -5,20 +5,16 @@ import type { DiskFile } from '#documents/files.ts'
 import type { DocumentState } from '#documents/types.ts'
 
 function restoreDocuments() {
-  let legacy = null
+  let legacy
   try {
     legacy = localStorage.getItem('functiekaart.workspace.1')
   } catch {
-    // The app also works with browser storage disabled.
+    return initialDocuments(null)
   }
   return initialDocuments(legacy)
 }
 
-function useDocumentStatus(name: string, dirty: boolean, unsaved: boolean) {
-  useEffect(() => {
-    document.title = (dirty ? '• ' : '') + name + ' · Polaris'
-  }, [name, dirty])
-
+function useUnsavedWarning(unsaved: boolean) {
   useEffect(() => {
     if (!unsaved) {
       return
@@ -35,7 +31,7 @@ export function useOpenDocuments(onLoad: () => void) {
   const [key, setKey] = useState(docs[0].key)
   const active = docs.find((doc) => doc.key === key)!
   const dirty = hasChanges(active)
-  useDocumentStatus(active.project.name, dirty, dirty || docs.some(hasChanges))
+  useUnsavedWarning(dirty || docs.some(hasChanges))
 
   function activate(document: DocumentState) {
     setKey(document.key)
@@ -57,8 +53,8 @@ export function useOpenDocuments(onLoad: () => void) {
     setDocs(others)
     activate(others[0])
   }
-  function patch(changes: Partial<DocumentState>) {
-    setDocs((list) => list.map((doc) => (doc.key === key ? { ...doc, ...changes } : doc)))
+  function patch(changes: Partial<DocumentState>, target = key) {
+    setDocs((list) => list.map((doc) => (doc.key === target ? { ...doc, ...changes } : doc)))
   }
 
   return { docs, active, dirty, add, activate, close, patch }

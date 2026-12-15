@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
-import { cn } from '#shared/lib/utils.ts'
+import { cn } from '#shadcn/cn.ts'
 
 const buttonVariants = cva(
   'inline-flex shrink-0 items-center justify-center gap-[8px] whitespace-nowrap rounded-md text-base leading-normal font-semibold transition-colors disabled:pointer-events-none disabled:opacity-[0.42] [&_svg]:shrink-0',

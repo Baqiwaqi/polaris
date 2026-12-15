@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, expect, onTestFinished, test, vi } from 'vitest'
 import { crm } from '#documents/examples.ts'
 import Canvas from '#map/Canvas.tsx'
-import { questionsFor } from '#review/questions.ts'
 
 type Props = ComponentProps<typeof Canvas>
 
@@ -29,18 +28,14 @@ function mountCanvas() {
     busy: false,
     onLinkStart: vi.fn<Props['onLinkStart']>(),
     selected: 'quote',
-    technical: false,
     focus: null,
-    open: questionsFor(project).filter((q) => !q.answer),
     select: vi.fn<Props['select']>(),
-    question: vi.fn<Props['question']>(),
     search: vi.fn<Props['search']>(),
     add: vi.fn<Props['add']>(),
     help: vi.fn<Props['help']>(),
     editLink: vi.fn<Props['editLink']>(),
     connect: vi.fn<Props['connect']>(),
     move: vi.fn<Props['move']>(),
-    setLayer: vi.fn<Props['setLayer']>(),
     onCenter: vi.fn<Props['onCenter']>(),
   }
   function render(changes: Partial<Props> = {}) {
@@ -54,14 +49,20 @@ function mountCanvas() {
   })
   const find = (selector: string) => host.querySelector<HTMLElement>(selector)!
   const canvas = find('.canvas')
-  // Use 1:1 coordinates regardless of the initial automatic fit.
-  act(() => find('.zoom-value').click())
+  act(() => find('[title="Reset to 100%"]').click())
   const card = (id: string) => find('[data-node="' + id + '"]')
   const click = (label: string) => act(() => find('[aria-label="' + label + '"]').click())
   function pointer(type: string, x: number, y: number, target = canvas, pointerId = 1, button = 0) {
     act(() => {
       target.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId, button }),
+        new PointerEvent(type, {
+          bubbles: true,
+          clientX: x,
+          clientY: y,
+          pointerId,
+          button,
+          detail: type === 'click' ? 1 : 0,
+        }),
       )
     })
   }
@@ -84,12 +85,16 @@ test('a short pointer movement selects a card, a drag previews it and commits on
   pointer('pointerdown', 10, 10, quote)
   pointer('pointermove', 12, 12)
   pointer('pointerup', 12, 12)
-  expect(props.select).toHaveBeenCalledWith('quote')
+  expect(props.select).not.toHaveBeenCalled()
+  pointer('click', 12, 12)
+  expect(props.select).toHaveBeenCalledExactlyOnceWith('quote')
   pointer('pointerdown', 10, 10, quote)
   pointer('pointermove', 50, 30)
   expect(canvas.querySelector('.dragging .node')).toBe(quote)
   expect(props.move).not.toHaveBeenCalled()
   pointer('pointerup', 50, 30)
+  pointer('click', 50, 30)
+  expect(props.select).toHaveBeenCalledTimes(1)
   expect(props.move).toHaveBeenCalledExactlyOnceWith('quote', { x: 40, y: 20 })
   expect(props.p.features.find((f) => f.id === 'quote')).toMatchObject({ x: 0, y: 0 })
   pointer('pointerdown', 10, 10, quote)
@@ -250,31 +255,30 @@ test('a two-finger pinch changes zoom without committing a card movement', () =>
   pointer('pointerup', 300, 50, canvas, 2)
   pointer('pointermove', 105, 50, canvas, 1)
   pointer('pointerup', 100, 50, canvas, 1)
+  pointer('click', 100, 50)
   expect(find('.zoom-value').textContent).toBe('200%')
   expect(props.move).not.toHaveBeenCalled()
   expect(props.select).not.toHaveBeenCalled()
 })
 
-const release = (target: HTMLElement) =>
-  target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true }))
-
-test('only background taps clear a selection, and touch release cannot click through a card', () => {
+test('only background clicks clear a selection or cancel linking', () => {
   const { canvas, card, pointer, click, props, find } = mountCanvas()
-  expect(release(card('people'))).toBe(false)
-  expect(release(canvas)).toBe(false)
-  expect(release(find('.question-dot'))).toBe(true)
-  pointer('pointerdown', 10, 10, find('.question-dot'))
+  pointer('pointerdown', 10, 10, find('.edge'))
   pointer('pointerup', 10, 10)
+  pointer('click', 10, 10, find('.edge'))
+  expect(props.editLink).toHaveBeenCalledOnce()
   pointer('pointerdown', 10, 10, card('quote'), 1, 2)
   pointer('pointerup', 10, 10)
   pointer('pointermove', 10, 10)
   click('Link features')
   pointer('pointerdown', 10, 10)
   pointer('pointerup', 10, 10)
+  pointer('click', 10, 10)
   expect(canvas.querySelector('.link-instruction')).toBeNull()
   expect(props.select).not.toHaveBeenCalled()
   pointer('pointerdown', 10, 10)
   pointer('pointerup', 10, 10)
+  pointer('click', 10, 10)
   expect(props.select).toHaveBeenCalledExactlyOnceWith('')
 })
 
@@ -312,11 +316,11 @@ test('a module filter is cleared when its last feature disappears', async () => 
   expect(canvas.querySelector('.filtered')).toBeNull()
 })
 
-test('the question filter highlights cards and explicit focus clears it', async () => {
+test('the module filter highlights cards and explicit focus clears it', async () => {
   const { filter, render, props, canvas, click } = mountCanvas()
-  await filter('With open questions')
+  await filter('Sales')
   expect(canvas.querySelectorAll('.node-wrap:not(.dim)')).toHaveLength(
-    new Set(props.open.map((q) => q.owner)).size,
+    props.p.features.filter((feature) => feature.group === 'Sales').length,
   )
   render({ focus: { id: 'people' } })
   expect(canvas.querySelector('.dim')).toBeNull()
@@ -332,10 +336,10 @@ test('a focus request changes the view once and a fresh request can target the s
   const { click, filter, render, canvas, find, props } = mountCanvas()
   const focus = { id: 'people' }
   render({ focus })
-  await filter('With open questions')
+  await filter('Sales')
   click('Zoom in')
   const zoom = find('.zoom-value').textContent
-  render({ focus, technical: true })
+  render({ focus })
   expect(canvas.querySelector('.filtered')).not.toBeNull()
   expect(find('.zoom-value').textContent).toBe(zoom)
   render({ focus: { id: 'people' } })
@@ -393,6 +397,7 @@ test('dragging while linking never moves a card and deleting the source cancels 
   pointer('pointerdown', 5, 5, card('receipt'))
   pointer('pointermove', 40, 50)
   pointer('pointerup', 40, 50)
+  pointer('click', 40, 50)
   expect(props.move).not.toHaveBeenCalled()
   expect(props.connect).not.toHaveBeenCalled()
   expect(canvas.querySelector('.link-instruction')).not.toBeNull()

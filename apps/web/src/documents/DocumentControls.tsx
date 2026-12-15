@@ -1,9 +1,9 @@
 import { CircleAlert, X } from 'lucide-react'
+import { IconButton } from '#controls/IconButton.tsx'
 import type { Documents } from '#documents/types.ts'
-import { IconButton } from '#shared/controls.tsx'
-import { Button } from '#shared/ui/button.tsx'
+import { Button } from '#shadcn/ui/button.tsx'
 
-export function DocumentControls({ files, reload }: { files: Documents; reload: () => void }) {
+export function DocumentControls({ files, reload }: { files: Documents; reload?: () => void }) {
   return (
     <>
       <input
@@ -26,14 +26,16 @@ export function DocumentControls({ files, reload }: { files: Documents; reload: 
         >
           <CircleAlert />
           <span className="max-w-full wrap-anywhere">{files.issue}</span>
-          {files.active.disk && (
+          {reload && files.active.disk && (
             <Button variant="link" className="text-inherit underline" onClick={reload}>
               Reload file
             </Button>
           )}
-          <Button variant="link" className="text-inherit underline" onClick={() => files.save(true)}>
-            Save as…
-          </Button>
+          {reload && (
+            <Button variant="link" className="text-inherit underline" onClick={() => files.save(true)}>
+              Save as…
+            </Button>
+          )}
           <IconButton label="Dismiss warning" onClick={files.dismiss}>
             <X />
           </IconButton>

@@ -1,0 +1,113 @@
+.project-picker {
+  overflow: auto;
+  padding: clamp(14px, 4vw, 48px);
+  background: radial-gradient(var(--input) 1px, transparent 1px) center / 20px 20px var(--muted);
+}
+
+.picker-panel {
+  width: min(100%, 720px);
+  margin: auto;
+  padding: clamp(20px, 4vw, 36px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--paper);
+  animation: arrive 0.18s ease-out;
+}
+
+.picker-brand,
+.picker-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.picker-brand {
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.picker-brand button {
+  color: var(--muted-foreground);
+  margin-right: -10px;
+  padding-inline: 10px;
+}
+.picker-heading h1 {
+  margin-right: auto;
+  font-size: 28px;
+  letter-spacing: -0.045em;
+}
+.picker-panel section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.picker-panel h2 {
+  font-size: 16px;
+}
+.picker-examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.project-choice {
+  text-align: left;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation);
+}
+.project-choice:hover,
+.project-choice:focus-visible {
+  border-color: var(--ring);
+  color: var(--primary);
+  background: var(--muted);
+}
+.project-choice span + span {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.project-choice strong {
+  font-size: 15px;
+}
+.project-choice small {
+  color: var(--muted-foreground);
+  font-weight: 450;
+  font-size: 13px;
+}
+.project-choice > svg {
+  color: var(--muted-foreground);
+  margin-left: auto;
+}
+
+@media (max-width: 660px) {
+  .picker-brand {
+    margin-bottom: 20px;
+  }
+  .picker-heading {
+    flex-wrap: wrap;
+  }
+  .picker-heading h1 {
+    font-size: 24px;
+    flex-basis: 100%;
+    margin-bottom: 6px;
+  }
+  .picker-heading button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+  .picker-panel [data-slot='button'] {
+    height: 44px;
+  }
+  .picker-examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-choice {
+    padding: 12px;
+  }
+}

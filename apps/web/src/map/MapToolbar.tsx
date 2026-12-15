@@ -11,8 +11,9 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
+import { IconButton } from '#controls/IconButton.tsx'
+import { LinkKindLabel } from '#design/ProjectFields.tsx'
 import type { CanvasProps, MapCamera, MapTools } from '#map/types.ts'
-import { IconButton } from '#shared/controls.tsx'
 
 function ZoomControls({ view }: { view: MapCamera }) {
   return (
@@ -91,12 +92,10 @@ export function MapToolbar({
       )}
       <button type="button" className="overlay legend" onClick={help} title="Map help">
         <span>
-          <i />
-          Direct
+          <LinkKindLabel kind="direct" />
         </span>
         <span>
-          <i className="dash" />
-          Loose
+          <LinkKindLabel kind="loose" />
         </span>
         <CircleHelp />
       </button>

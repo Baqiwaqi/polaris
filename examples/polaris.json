@@ -1,7 +1,6 @@
 {
   "id": "polaris",
   "name": "Polaris",
-  "suggestions": false,
   "features": [
     {
       "id": "map",
@@ -11,26 +10,7 @@
       "x": 0,
       "y": 0,
       "purpose": "See how features fit together. Drag a card to move it and select a feature to inspect its behavior.",
-      "component": "Canvas",
-      "data": "features, links, positions",
-      "contract": "select(id), move(id, point)",
-      "sources": [
-        "apps/web/src/map/Canvas.tsx#Canvas",
-        "apps/web/src/map/MapScene.tsx#MapScene",
-        "apps/web/src/map/FeatureCard.tsx#FeatureCard",
-        "apps/web/src/map/MapLinks.tsx#Edge",
-        "apps/web/src/map/MapControls.tsx#MapControls",
-        "apps/web/src/map/MapToolbar.tsx#MapToolbar",
-        "apps/web/src/map/useMapCamera.ts#useMapCamera",
-        "apps/web/src/map/useMapFilters.ts#useMapFilters",
-        "apps/web/src/map/useMapTools.ts#useMapTools",
-        "apps/web/src/map/useMapGestures.ts#useMapGestures",
-        "apps/web/src/map/viewport.ts#fit",
-        "apps/web/src/map/geometry.ts#curve",
-        "apps/web/src/map/types.ts",
-        "apps/web/src/routes/_features/map.tsx#MapRoute"
-      ],
-      "implementation": "Canvas connects the map controls to the scene. While dragging a card, useMapGestures gives MapScene a temporary position for the card and its links. Releasing the card commits the new position through move. Panning and zooming change the camera and leave the saved design unchanged."
+      "data": "features, links, positions"
     },
     {
       "id": "features",
@@ -39,22 +19,8 @@
       "icon": "folder",
       "x": -350,
       "y": 0,
-      "purpose": "Press N to add a feature. Describe what a feature does and record where to find its implementation.",
-      "component": "FeatureEditor",
-      "data": "feature, module, source references, keyboard shortcut",
-      "contract": "save(project, message, id)",
-      "sources": [
-        "apps/web/src/design/FeatureEditor.tsx#FeatureEditor",
-        "apps/web/src/design/useFeatureShortcuts.ts#useFeatureShortcuts",
-        "apps/web/src/shared/controls.tsx#Modal",
-        "apps/web/src/shared/ui/dialog.tsx#DialogContent",
-        "apps/web/src/design/project.ts#replace",
-        "apps/web/src/design/FeatureDetails.tsx#FeatureDetails",
-        "apps/web/src/app/workspace/useSelection.ts#useSelection",
-        "apps/web/src/routes/_features.tsx#FeaturePanel",
-        "apps/web/src/routes/_features/list.tsx#ListRoute"
-      ],
-      "implementation": "The map and list share a detail panel through the _features layout. FeatureEditor edits a local copy. When you apply changes, replace updates the feature with the same ID. New features get a new ID, so renaming a feature preserves its links."
+      "purpose": "Press N to add a feature. Describe it, group it in a module and add tags to help find it.",
+      "data": "feature, module, description, tags, keyboard shortcut"
     },
     {
       "id": "links",
@@ -64,52 +30,27 @@
       "x": 350,
       "y": 0,
       "purpose": "Select a feature, press L and choose the other feature on the map. In the List, L opens the link form. Choose the direction and whether the next step can wait.",
-      "component": "LinkEditor",
-      "data": "feature ID, direction, link, keyboard shortcut",
-      "contract": "between(project, from, to)",
-      "sources": [
-        "apps/web/src/design/LinkEditor.tsx#LinkEditor",
-        "apps/web/src/design/project.ts#between",
-        "apps/web/src/design/project.ts#removeLink"
-      ],
-      "implementation": "The arrow points in one direction. The between function checks for links in both directions, so a pair of features can have only one link."
+      "data": "feature ID, direction, link, keyboard shortcut"
     },
     {
-      "id": "questions",
-      "name": "Questions",
-      "group": "Review",
-      "icon": "task",
+      "id": "filters",
+      "name": "Map filters",
+      "group": "Explore",
+      "icon": "chart",
       "x": 280,
       "y": -215,
-      "purpose": "Ask a question about a feature or link. Optionally enable suggested questions.",
-      "component": "QuestionsView",
-      "data": "questions, features, links",
-      "contract": "questionsFor(project)",
-      "sources": [
-        "apps/web/src/review/QuestionEditor.tsx#QuestionEditor",
-        "apps/web/src/review/questions.ts#questionsFor",
-        "apps/web/src/review/QuestionsView.tsx#QuestionsView",
-        "apps/web/src/routes/questions.tsx#QuestionsRoute"
-      ],
-      "implementation": "Each manual question belongs to a feature. A question about a link also references the other feature. Polaris computes suggestions for display and saves them only when you record a decision."
+      "purpose": "Show one feature and its immediate connections, or highlight a module on the map.",
+      "data": "selection, connections, module"
     },
     {
-      "id": "decisions",
-      "name": "Decisions",
-      "group": "Review",
-      "icon": "quote",
+      "id": "list",
+      "name": "Feature list",
+      "group": "Explore",
+      "icon": "task",
       "x": -280,
       "y": -215,
-      "purpose": "Record a decision and explain the trade-offs. Update the link at the same time if needed.",
-      "component": "DecisionEditor",
-      "data": "question, answer, link",
-      "contract": "recordDecision(project, question, answer, action)",
-      "sources": [
-        "apps/web/src/review/DecisionEditor.tsx#DecisionEditor",
-        "apps/web/src/review/questions.ts#recordDecision",
-        "tests/review.test.ts"
-      ],
-      "implementation": "The recordDecision function returns one updated project. You can undo both the answer and any link changes in one step."
+      "purpose": "Read feature descriptions, filter by module and use Show on map to see a feature in context.",
+      "data": "list, search, description"
     },
     {
       "id": "project",
@@ -118,33 +59,8 @@
       "icon": "building",
       "x": 0,
       "y": 220,
-      "purpose": "Edit a design, switch between open projects and undo changes.",
-      "component": "AppLayout",
-      "data": "project, history",
-      "contract": "commit, undo, redo",
-      "sources": [
-        "apps/desktop/src/main.ts#openWindow",
-        "apps/web/src/app/AppLayout.tsx#AppLayout",
-        "apps/web/src/app/AppHeader.tsx#AppHeader",
-        "apps/web/src/app/assets/polaris.svg",
-        "apps/web/src/app/styles/globals.css",
-        "apps/web/src/app/styles/theme.css",
-        "apps/web/src/app/styles/layout.css",
-        "apps/web/src/app/ProjectMenu.tsx#ProjectMenu",
-        "apps/web/src/app/EditorDialogs.tsx#EditorDialogs",
-        "apps/web/src/app/router.ts#router",
-        "apps/web/src/routes/__root.tsx#Route",
-        "apps/web/src/app/Workspace.tsx#WorkspaceProvider",
-        "apps/web/src/app/workspace/store.ts#createWorkspaceStore",
-        "apps/web/src/app/workspace/types.ts",
-        "apps/web/src/app/workspace/useWorkspaceStore.ts#useWorkspaceStore",
-        "apps/web/src/app/workspace/useHistory.ts#useHistory",
-        "apps/web/src/app/workspace/useEditor.ts#useEditor",
-        "apps/web/src/documents/useOpenDocuments.ts#useOpenDocuments",
-        "apps/web/src/documents/useOpenDocuments.ts#useDocumentStatus",
-        "apps/web/src/documents/documentState.ts#hasChanges"
-      ],
-      "implementation": "Electron loads the same offline editor as the browser and checks for unsaved changes when the window closes. TanStack Router matches the URL hash to a file in apps/web/src/routes. AppLayout keeps documents open while its Outlet displays the active view. WorkspaceProvider creates one Zustand store per editing session. The views share selection, dialogs and up to 60 undo steps. Switching projects or reloading a file starts a fresh session."
+      "purpose": "Choose a project at startup, open an example or create a new design. Switch between open projects and undo changes.",
+      "data": "project, startup, history"
     },
     {
       "id": "files",
@@ -153,38 +69,18 @@
       "icon": "receipt",
       "x": -350,
       "y": 220,
-      "purpose": "Open a design with Ctrl O and save with Ctrl S. Use ⌘ on Mac.",
-      "component": "useDocuments",
-      "data": "project, JSON file, keyboard shortcut",
-      "contract": "readProject, writeProject",
-      "sources": [
-        "apps/web/src/documents/useDocuments.ts#useDocuments",
-        "apps/web/src/documents/useFileOperations.ts#useFileOperations",
-        "apps/web/src/documents/useFileOperations.ts#useFileConflict",
-        "apps/web/src/documents/types.ts",
-        "apps/web/src/documents/DocumentControls.tsx#DocumentControls",
-        "apps/web/src/documents/files.ts#writeProject",
-        "apps/web/src/design/validation.ts#validateProject",
-        "apps/web/src/controls/shortcuts.ts#hasCommandModifier"
-      ],
-      "implementation": "When a file opens, Polaris keeps the original text. The useFileConflict hook checks for external edits when the window regains focus. Before writing, writeProject checks the file again. A difference stops the save so you can choose which version to keep."
+      "purpose": "Open a design with Ctrl O and save with Ctrl S. Use ⌘ on Mac. Choose a save folder and turn on auto-save. Polaris adds AI design instructions to the folder and preserves your edits. Rename a project to rename its JSON file on the next save.",
+      "data": "project, JSON file, storage, AGENTS.md, CLAUDE.md, polaris-design, keyboard shortcut"
     },
     {
       "id": "export",
-      "name": "Documentation",
+      "name": "Export",
       "group": "Manage",
       "icon": "box",
       "x": 350,
       "y": 220,
-      "purpose": "Read the functional design, decisions and source references in one Markdown document.",
-      "component": "markdown",
-      "data": "project, source references",
-      "contract": "markdown(project)",
-      "sources": [
-        "apps/web/src/documents/markdown.ts#markdown",
-        "apps/web/src/documents/browserFiles.ts#download"
-      ],
-      "implementation": "The export includes unsaved changes and groups outgoing links by feature. Polaris downloads the document as a separate file."
+      "purpose": "Download the full mind map as a PNG image, the descriptions, tags and links as Markdown, or a copy of the project as JSON.",
+      "data": "project, PNG, Markdown, JSON"
     }
   ],
   "links": [
@@ -205,28 +101,28 @@
       "note": "Choose two features to create a link or open the existing one."
     },
     {
-      "id": "links-questions",
+      "id": "links-filters",
       "from": "links",
-      "to": "questions",
+      "to": "filters",
       "kind": "loose",
-      "label": "context",
-      "note": "You can ask a question about this link later."
+      "label": "connections",
+      "note": "Selection and links shows the features connected to the selected feature."
     },
     {
-      "id": "questions-decisions",
-      "from": "questions",
-      "to": "decisions",
+      "id": "list-map",
+      "from": "list",
+      "to": "map",
       "kind": "loose",
-      "label": "review",
-      "note": "A question stays open until you record a decision."
+      "label": "show on map",
+      "note": "Select a feature in the list to locate it on the map."
     },
     {
-      "id": "decisions-features",
-      "from": "decisions",
-      "to": "features",
+      "id": "features-list",
+      "from": "features",
+      "to": "list",
       "kind": "direct",
-      "label": "answer",
-      "note": "The feature panel shows the decision under the feature that owns the question."
+      "label": "description",
+      "note": "Editing a feature updates its description in the list."
     },
     {
       "id": "map-project",
@@ -250,23 +146,7 @@
       "to": "export",
       "kind": "loose",
       "label": "export",
-      "note": "You can download documentation at any time."
-    }
-  ],
-  "questions": [
-    {
-      "id": "direction",
-      "owner": "links",
-      "text": "Can a feature send data back through a second link in the opposite direction?",
-      "reason": "Read between and LinkEditor. How does the direction of the arrow affect this restriction?"
-    },
-    {
-      "id": "version",
-      "owner": "project",
-      "other": "files",
-      "link": "project-files",
-      "text": "What happens to my work if someone changes the JSON file while I edit the map?",
-      "reason": "Follow the save operation from useDocuments to the point where writeProject closes the stream."
+      "note": "The PNG includes every feature and link, regardless of zoom or filters."
     }
   ]
 }

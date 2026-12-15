@@ -36,6 +36,40 @@
   fieldset {
     margin: 0;
   }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  label,
+  legend {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.006em;
+  }
+  fieldset,
+  legend {
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    margin-bottom: 7px;
+  }
+  form small {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 420;
+    line-height: 1.55;
+  }
+  form .error {
+    color: var(--destructive);
+    font-size: 13px;
+    margin-top: -10px;
+  }
   button,
   input,
   select,
@@ -118,6 +152,17 @@
     border: 0;
     border-top: 1px solid var(--border);
     margin: 5px 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

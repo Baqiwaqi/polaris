@@ -5,36 +5,51 @@ import {
   FileJson,
   FileText,
   FolderOpen,
+  ImageDown,
   List,
-  MessageCircleQuestion,
   Plus,
   Save,
   Waypoints,
 } from 'lucide-react'
 import logo from '#app/assets/polaris.svg?inline'
-import { Button } from '#shared/ui/button.tsx'
 import { ProjectMenu } from '#app/ProjectMenu.tsx'
-import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/Workspace.tsx'
+import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/workspace/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
 import { useHistory } from '#app/workspace/useHistory.ts'
 import { hasCommandModifier, isTyping, modifierKey } from '#controls/shortcuts.ts'
+import { downloadFile } from '#documents/browserFiles.ts'
+import { mapPng } from '#map/MapImage.tsx'
+import { Button } from '#shadcn/ui/button.tsx'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-} from '#shared/ui/dropdown-menu.tsx'
+} from '#shadcn/ui/dropdown-menu.tsx'
 
 function ExportMenu() {
-  const { files, project } = useWorkspace()
+  const { files, project, announce } = useWorkspace()
+  async function exportImage() {
+    try {
+      downloadFile(project, 'png', await mapPng(project))
+    } catch {
+      announce('Could not export the mind map as a PNG.')
+    }
+  }
   return (
     <DropdownMenuContent align="end" sideOffset={10} className="exports">
       <DropdownMenuLabel>Export current project</DropdownMenuLabel>
+      <DropdownMenuItem disabled={!project.features.length} onSelect={exportImage}>
+        <ImageDown />
+        <span>
+          Mind map as PNG<small>All features and links</small>
+        </span>
+      </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => files.download(project, 'md')}>
         <FileText />
         <span>
-          Design as Markdown<small>Features, decisions and technical design</small>
+          Design as Markdown<small>Descriptions and links</small>
         </span>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => files.download(project, 'json')}>
@@ -48,7 +63,7 @@ function ExportMenu() {
 }
 
 export function AppHeader() {
-  const { files, openQuestions } = useWorkspace()
+  const { files } = useWorkspace()
   const { select, dismissPanel } = useWorkspaceActions()
   const dialogOpen = useWorkspaceState((s) => !!s.dialog)
   const { open, addFeature } = useEditor()
@@ -135,11 +150,6 @@ export function AppHeader() {
         <Link to="/list" onClick={changeView}>
           <List />
           List
-        </Link>
-        <Link to="/questions" onClick={changeView}>
-          <MessageCircleQuestion />
-          Questions{' '}
-          {openQuestions.length > 0 && <span className="count nav-count">{openQuestions.length}</span>}
         </Link>
       </nav>
       <div className="header-actions">

@@ -9,8 +9,9 @@ import {
   Plus,
   RotateCw,
   Save,
+  Settings,
 } from 'lucide-react'
-import { useWorkspace } from '#app/Workspace.tsx'
+import { useWorkspace } from '#app/workspace/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
 import { hasChanges } from '#documents/documentState.ts'
 import {
@@ -20,7 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from '#shared/ui/dropdown-menu.tsx'
+} from '#shadcn/ui/dropdown-menu.tsx'
 
 export function ProjectMenu({
   expanded,
@@ -80,6 +81,11 @@ export function ProjectMenu({
               Close project
             </DropdownMenuItem>
           )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => open({ kind: 'settings' })}>
+            <Settings />
+            Settings
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Open in this session</DropdownMenuLabel>
           {files.docs.map((item) => (

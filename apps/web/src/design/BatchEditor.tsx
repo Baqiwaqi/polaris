@@ -1,9 +1,8 @@
 import { useState } from 'react'
+import { Modal, ModalFooter } from '#controls/Modal.tsx'
 import { batchAdd, parseEntries } from '#design/paste.ts'
 import type { EditorProps } from '#design/ProjectFields.tsx'
-import { Modal } from '#shared/controls.tsx'
-import { Textarea } from '#shared/ui/textarea.tsx'
-import { Button } from '#shared/ui/button.tsx'
+import { Textarea } from '#shadcn/ui/textarea.tsx'
 
 export function BatchEditor({ p, close, save }: EditorProps) {
   const [text, setText] = useState('')
@@ -21,8 +20,8 @@ export function BatchEditor({ p, close, save }: EditorProps) {
         }}
       >
         <p>
-          Paste one feature per line. You can include a module, description and data fields. Separate columns
-          with vertical bars or paste directly from a spreadsheet.
+          Paste one feature per line. You can include a module, description and tags. Separate columns with
+          vertical bars or paste directly from a spreadsheet.
         </p>
         <label>
           Features
@@ -46,13 +45,7 @@ export function BatchEditor({ p, close, save }: EditorProps) {
             {skipped > 0 && ' · ' + skipped + ' duplicates skipped'}
           </div>
         )}
-        <div className="form-end">
-          <span className="spacer" />
-          <Button variant="ghost" type="button" onClick={close}>
-            Cancel
-          </Button>
-          <Button disabled={!count || !!problems.length}>Add</Button>
-        </div>
+        <ModalFooter cancel={close} submit="Add" disabled={!count || !!problems.length} />
       </form>
     </Modal>
   )

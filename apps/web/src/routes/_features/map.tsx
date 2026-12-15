@@ -1,16 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/Workspace.tsx'
+import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/workspace/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
 import { useHistory } from '#app/workspace/useHistory.ts'
-import { useLayer, useSelection } from '#app/workspace/useSelection.ts'
+import { useSelection } from '#app/workspace/useSelection.ts'
 import Canvas from '#map/Canvas.tsx'
 
 export const Route = createFileRoute('/_features/map')({ component: MapRoute })
 
 function MapRoute() {
-  const { project, openQuestions, files } = useWorkspace()
+  const { project, files } = useWorkspace()
   const { selected, select } = useSelection()
-  const { technical, setLayer } = useLayer()
   const focus = useWorkspaceState((s) => s.focus)
   const { setCenter, dismissPanel } = useWorkspaceActions()
   const editor = useEditor()
@@ -22,12 +21,8 @@ function MapRoute() {
       onLinkStart={dismissPanel}
       selected={selected}
       select={select}
-      technical={technical}
-      setLayer={setLayer}
       focus={focus}
       onCenter={setCenter}
-      open={openQuestions}
-      question={editor.decide}
       add={editor.addFeature}
       search={() => editor.open({ kind: 'search' })}
       help={() => editor.open({ kind: 'help' })}

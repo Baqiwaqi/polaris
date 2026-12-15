@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,47 +20,33 @@ async function workspace() {
 test('the checker finds the bundled examples from another working directory', () => {
   const result = check(tmpdir())
   expect(result.status, result.stderr).toBe(0)
-  expect(result.stdout).toMatch(/crm\.json — 9 features, 9 links, 5 open questions/)
-  expect(result.stdout).toMatch(/polaris\.json — 8 features, 8 links, 2 open questions/)
+  expect(result.stdout).toMatch(/crm\.json — 9 features, 9 links/)
+  expect(result.stdout).toMatch(/polaris\.json — 8 features, 8 links/)
 })
 
-test('source paths resolve against the specified codebase and stay inside it', async () => {
+test('--root locates the examples in another project directory', async () => {
   const dir = await workspace()
-  const project = crm()
-  await mkdir(join(dir, 'code'))
-  await writeFile(join(dir, 'code', 'contacts.ts'), 'export function list() {}')
-  const run = async (ref: string) => {
-    project.features[0].sources = [ref]
-    await writeFile(join(dir, 'design.json'), JSON.stringify(project))
-    return check(dir, 'design.json', '--root', 'code')
-  }
-  expect((await run('contacts.ts#list')).status).toBe(0)
-  const invalid = ['../design.json', 'missing.ts', '.', join(dir, 'code', 'contacts.ts')]
-  if (process.platform !== 'win32') {
-    await symlink('../design.json', join(dir, 'code', 'outside'))
-    invalid.push('outside')
-  }
-  for (const ref of invalid) {
-    const result = await run(ref)
-    expect(result.status, ref).toBe(1)
-    expect(result.stderr).toMatch(/Feature contact — source file missing or outside/)
-  }
+  await mkdir(join(dir, 'examples'))
+  await writeFile(join(dir, 'examples', 'test.json'), JSON.stringify(crm()))
+  const result = check(tmpdir(), '--root', dir)
+  expect(result.status, result.stderr).toBe(0)
+  expect(result.stdout).toContain('test.json — 9 features, 9 links')
+  expect(result.stdout).not.toContain('polaris.json')
 })
 
-test('one invalid design fails the command but later designs still report their open questions', async () => {
+test('one invalid design fails the command but later designs still report their features and links', async () => {
   const dir = await workspace()
   const project = crm()
-  project.questions[0].answer = 'Invoice on delivery.'
   await writeFile(join(dir, 'broken.json'), '{')
   await writeFile(join(dir, 'valid.json'), JSON.stringify(project))
 
   const result = check(dir, 'broken.json', 'valid.json')
   expect(result.status).toBe(1)
   expect(result.stderr).toMatch(/broken\.json — Invalid JSON/)
-  expect(result.stdout).toContain('valid.json — 9 features, 9 links, 4 open questions')
+  expect(result.stdout).toContain('valid.json — 9 features, 9 links')
 })
 
-test('a file in place of a source directory fails with usage instructions', async () => {
+test('a file in place of a project directory fails with usage instructions', async () => {
   const dir = await workspace()
   await writeFile(join(dir, 'design.json'), JSON.stringify(crm()))
   const result = check(dir, '--root', 'design.json')
@@ -73,5 +59,5 @@ test('a file in place of a source directory fails with usage instructions', asyn
 test('--help explains the options without reading designs', () => {
   const result = check(tmpdir(), '--help', 'missing.json')
   expect(result.status, result.stderr).toBe(0)
-  expect(result.stdout).toContain('pnpm check:designs [design.json ...] [--root source-directory]')
+  expect(result.stdout).toContain('pnpm check:designs [design.json ...] [--root directory]')
 })

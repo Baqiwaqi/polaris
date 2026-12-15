@@ -14,8 +14,6 @@ type Path = {
 
 const str = (p: Point) => p.x + ' ' + p.y
 
-// If an intervening card would cover a line across a row or column, leave
-// both cards on an adjacent side and route the label into the gap instead.
 function bypass(a: Point, b: Point, l: Layout, points: Array<Point>, horizontal: boolean): Path | undefined {
   const u = horizontal ? 'x' : 'y',
     v = horizontal ? 'y' : 'x'

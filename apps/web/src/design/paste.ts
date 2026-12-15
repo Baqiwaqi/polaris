@@ -41,8 +41,6 @@ export function batchAdd(p: Project, entries: Array<Entry>): Project {
     ...entry,
     id: uid(),
     icon: p.features.find((n) => key(n.group) === key(entry.group))?.icon || 'folder',
-    component: '',
-    contract: '',
     x: ((i % columns) - (columns - 1) / 2) * 330,
     y: start + Math.floor(i / columns) * 190,
   }))

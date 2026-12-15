@@ -10,7 +10,7 @@ The complete design of one application, including its **Features**, **Links**, a
 
 **Feature**
 
-A capability a user can recognize, such as creating a quote. A **Feature** belongs to one **Module** and can have several **Source references**.
+A capability a user can recognize, such as creating a quote. A **Feature** belongs to one **Module** and can have several **Tags**.
 
 _Avoid_ calling a feature a card or node outside the map.
 
@@ -18,9 +18,9 @@ _Avoid_ calling a feature a card or node outside the map.
 
 A named group of related **Features**, such as Sales or Billing.
 
-**Source reference**
+**Tag**
 
-A path from the root of a codebase to a file that implements a **Feature**, optionally identifying a symbol in that file.
+A searchable label on a **Feature**. Two features with the same tag can prompt a **Suggested question** about whether they need a **Link**.
 
 **Link**
 

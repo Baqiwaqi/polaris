@@ -19,13 +19,13 @@ function Edge({
   link: Link
   selected: boolean
   layout: Layout
-  edit: () => void
+  edit?: (link: Link) => void
   dim: boolean
 }) {
   const c = curve(a, b, layout, points)
   const text = link.label.length > 18 ? link.label.slice(0, 17) + '…' : link.label
   const showLabel =
-    selected &&
+    (selected || !edit) &&
     layout === normal &&
     text &&
     (Math.abs(c.dotX - c.headX) > text.length * 6.3 + 26 || Math.abs(c.dotY - c.headY) > 56)
@@ -34,7 +34,7 @@ function Edge({
       className={'edge ' + (selected ? 'emphasis ' : '') + (dim ? 'dim' : '')}
       onClick={(e) => {
         e.stopPropagation()
-        edit()
+        edit?.(link)
       }}
     >
       <title>
@@ -73,8 +73,8 @@ export const MapLinks = memo(function MapLinks({
   positions: Map<string, Point>
   active: string
   layout: Layout
-  matches: Set<string>
-  editLink: (link: Link) => void
+  matches?: Set<string>
+  editLink?: (link: Link) => void
   preview?: Point
 }) {
   const points = [...positions.values()]
@@ -93,9 +93,9 @@ export const MapLinks = memo(function MapLinks({
           layout={layout}
           a={positions.get(link.from)!}
           b={positions.get(link.to)!}
-          edit={() => editLink(link)}
+          edit={editLink}
           selected={emphasized(link)}
-          dim={!matches.has(link.from) && !matches.has(link.to)}
+          dim={!!matches && !matches.has(link.from) && !matches.has(link.to)}
         />
       ))}
       {start && preview && (

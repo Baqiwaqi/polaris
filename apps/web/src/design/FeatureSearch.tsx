@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { CornerDownRight, Search } from 'lucide-react'
+import { Modal } from '#controls/Modal.tsx'
 import { Glyph } from '#design/Glyph.tsx'
 import { matchesFeature, type Project } from '#design/project.ts'
-import { Modal } from '#shared/controls.tsx'
-import { Input } from '#shared/ui/input.tsx'
+import { Input } from '#shadcn/ui/input.tsx'
 
 export function FeatureSearch({
   p,
@@ -30,7 +30,7 @@ export function FeatureSearch({
               select(results[0].id)
             }
           }}
-          placeholder="Search by name, module or source file…"
+          placeholder="Search by name, module, description or tag…"
         />
       </div>
       <div className="results">

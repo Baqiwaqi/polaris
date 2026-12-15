@@ -1,13 +1,8 @@
 import { useMemo, useState } from 'react'
-import { adjacent, type Question } from '#design/project.ts'
+import { adjacent, moduleNames } from '#design/project.ts'
 import type { CanvasProps, Filter } from '#map/types.ts'
 
-export function useMapFilters({
-  p,
-  selected,
-  open,
-  focus,
-}: Pick<CanvasProps, 'p' | 'selected' | 'open' | 'focus'>) {
+export function useMapFilters({ p, selected, focus }: Pick<CanvasProps, 'p' | 'selected' | 'focus'>) {
   const [choice, setChoice] = useState<{ filter: Filter; focus: CanvasProps['focus'] }>({
     filter: 'all',
     focus,
@@ -16,21 +11,8 @@ export function useMapFilters({
   function setFilter(value: Filter) {
     setChoice({ filter: value, focus })
   }
-  const groups = useMemo(() => [...new Set(p.features.map((feature) => feature.group))], [p.features])
-  const questions = useMemo(() => {
-    const byOwner = new Map<string, Array<Question>>()
-    for (const question of open) {
-      const current = byOwner.get(question.owner)
-      if (current) {
-        current.push(question)
-      } else {
-        byOwner.set(question.owner, [question])
-      }
-    }
-    return byOwner
-  }, [open])
+  const groups = useMemo(() => moduleNames(p.features), [p.features])
 
-  // Drop invalid choices permanently so undo cannot bring a stale filter back.
   const missingSelection = filter === 'nearby' && !p.features.some((f) => f.id === selected)
   const missingGroup = filter.startsWith('group:') && !groups.some((group) => 'group:' + group === filter)
   if (filter !== 'all' && ((focus && focus !== choice.focus) || missingSelection || missingGroup)) {
@@ -48,16 +30,13 @@ export function useMapFilters({
   const matches = useMemo(() => {
     const ids = new Set<string>()
     for (const feature of visible) {
-      if (filter === 'questions' && !questions.has(feature.id)) {
-        continue
-      }
       if (filter.startsWith('group:') && 'group:' + feature.group !== filter) {
         continue
       }
       ids.add(feature.id)
     }
     return ids
-  }, [visible, filter, questions])
+  }, [visible, filter])
 
-  return { filter, setFilter, visible, matches, groups, questions }
+  return { filter, setFilter, visible, matches, groups }
 }

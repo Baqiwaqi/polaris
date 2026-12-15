@@ -1,20 +1,18 @@
 import { useState } from 'react'
-import type { Project } from '#design/project.ts'
-import { Footer, Modal } from '#shared/controls.tsx'
-import { Input } from '#shared/ui/input.tsx'
+import { Modal, ModalFooter } from '#controls/Modal.tsx'
+import { Input } from '#shadcn/ui/input.tsx'
 
 export function ProjectEditor({
-  p,
-  rename,
+  name,
   close,
   save,
 }: {
-  p: Project
-  rename: boolean
+  name?: string
   close: () => void
   save: (name: string) => void
 }) {
-  const [value, setValue] = useState(rename ? p.name : '')
+  const [value, setValue] = useState(name ?? '')
+  const rename = name !== undefined
   return (
     <Modal title={rename ? 'Rename project' : 'New project'} close={close}>
       <form
@@ -36,7 +34,7 @@ export function ProjectEditor({
             placeholder="Application name"
           />
         </label>
-        <Footer cancel={close} submit={rename ? 'Apply' : 'Create project'} />
+        <ModalFooter cancel={close} submit={rename ? 'Apply' : 'Create project'} />
       </form>
     </Modal>
   )

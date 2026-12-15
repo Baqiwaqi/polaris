@@ -1,36 +1,47 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { FileConflict, type DiskFile } from '#documents/files.ts'
+import { FileConflict, readText, type DiskFile } from '#documents/files.ts'
 
 export function useFileOperations(file: DiskFile | undefined) {
   const [issue, report] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [operation, setOperation] = useState<'manual' | 'automatic'>()
   const running = useRef(false)
   const cancelCheck = useFileConflict(file, running, report)
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<void>, backgroundError?: (message: string) => void) {
     if (running.current) {
       return
     }
     cancelCheck()
     running.current = true
-    setBusy(true)
+    setOperation(backgroundError ? 'automatic' : 'manual')
     try {
       await action()
     } catch (error) {
-      if (error instanceof DOMException) {
-        if (error.name !== 'AbortError') {
-          report('Cannot access the file. Check its permissions or save a copy.')
-        }
-      } else {
-        report(error instanceof Error ? error.message : 'The file operation failed.')
+      if (!backgroundError && error instanceof DOMException && error.name === 'AbortError') {
+        return
       }
+      const notify = backgroundError ?? report
+      notify(
+        error instanceof DOMException
+          ? 'Cannot access the file. Check its permissions or save a copy.'
+          : error instanceof Error
+            ? error.message
+            : 'The file operation failed.',
+      )
     } finally {
       running.current = false
-      setBusy(false)
+      setOperation(undefined)
     }
   }
 
-  return { busy, issue, run, report, dismiss: () => report('') }
+  return {
+    busy: !!operation,
+    blocking: operation === 'manual',
+    issue,
+    run,
+    report,
+    dismiss: () => report(''),
+  }
 }
 
 function useFileConflict(
@@ -38,7 +49,6 @@ function useFileConflict(
   running: RefObject<boolean>,
   report: (message: string) => void,
 ) {
-  // An older focus check must never replace a newer file operation's result.
   const revision = useRef(0)
   function cancelCheck() {
     revision.current++
@@ -55,7 +65,7 @@ function useFileConflict(
       const request = ++revision.current
       let message: string
       try {
-        const text = await (await file.handle.getFile()).text()
+        const text = await readText(file.handle)
         if (text === file.text) {
           return
         }

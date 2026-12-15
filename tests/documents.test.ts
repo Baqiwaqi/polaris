@@ -16,7 +16,6 @@ import {
   type ProjectFileHandle,
 } from '#documents/files.ts'
 import { markdown } from '#documents/markdown.ts'
-import { questionsFor } from '#review/questions.ts'
 import schema from '#schemas/polaris.schema.json' with { type: 'json' }
 
 test('restoring the previous workspace skips broken entries and reopens its active design', () => {
@@ -31,7 +30,7 @@ test('restoring the previous workspace skips broken entries and reopens its acti
 })
 
 test.each([null, 'invalid', '{}', '{"projects":[]}'])('examples still open with legacy data %s', (legacy) => {
-  expect(initialDocuments(legacy).map((doc) => doc.label)).toEqual(['Example', 'Code walkthrough'])
+  expect(initialDocuments(legacy).map((doc) => doc.project.name)).toEqual(['CRM platform', 'Polaris'])
 })
 
 test.each(['crm', 'polaris'])('the %s example round-trips byte for byte', async (name) => {
@@ -43,10 +42,9 @@ test('the schema accepts exactly the icons supported by the editor', () => {
   expect(schema.$defs.feature.properties.icon.enum).toEqual(icons)
 })
 
-test('opening JSON with a byte order mark preserves only the saved questions on export', () => {
+test('opening JSON with a byte order mark preserves the complete design', () => {
   const p = parseProject('\uFEFF' + serializeProject(crm()))
-  expect(questionsFor(p)).toHaveLength(5)
-  expect(parseProject(serializeProject(p)).questions).toEqual(crm().questions)
+  expect(p).toEqual(crm())
 })
 
 test('the reader distinguishes malformed JSON from an invalid project', () => {
@@ -54,24 +52,37 @@ test('the reader distinguishes malformed JSON from an invalid project', () => {
   expect(() => parseProject('{"id":""}')).toThrow(/id and a name/)
 })
 
-test('the published CRM design matches the Markdown export', async () => {
-  expect(markdown(crm())).toBe(await readFile('docs/crm-design.md', 'utf8'))
+test('the CRM export includes the published feature descriptions and links', async () => {
+  const published = await readFile('docs/crm-design.md', 'utf8')
+  expect(markdown(crm())).toBe(published.split('## Open design questions')[0].trimEnd() + '\n')
 })
 
 test('download names keep accented letters and replace path separators', () => {
   expect(filename({ ...crm(), name: '  Café/Équipe  42  ' })).toBe('café-équipe-42')
 })
 
-test('the Markdown export reflects unsaved notes and preserves source references', () => {
+test('older files and recovered projects drop technical fields and keep the rest of the design', () => {
   const project = polaris()
-  project.features[0].implementation = 'Use the saved position.\nApply zoom only on screen.'
-  const output = markdown(project)
-  expect(output).toContain('- Implementation · Use the saved position.\n  Apply zoom only on screen.')
-  expect(output).toContain('- Source · `apps/web/src/map/geometry.ts#curve`')
+  Object.assign(project.features[0], { color: 'blue' })
+  const legacy = structuredClone(project)
+  Object.assign(legacy.features[0], {
+    component: 'Canvas',
+    contract: 'move(id, point)',
+    implementation: 'Update the camera.',
+    sources: ['src/Canvas.tsx#Canvas'],
+  })
+  const original = JSON.stringify(legacy)
+  expect(parseProject(original)).toEqual(project)
+  const restored = initialDocuments(JSON.stringify({ active: legacy.id, projects: [legacy] }))[0]
+  expect(restored.project).toEqual(project)
+  expect(hasChanges(restored)).toBe(false)
+  expect(serializeProject(legacy)).toBe(serializeProject(project))
+  expect(markdown(legacy)).toBe(markdown(project))
+  expect(JSON.stringify(legacy)).toBe(original)
 })
 
-test('the Markdown export shows missing details in a newly pasted design', () => {
-  const project = batchAdd(blank('Shop'), parseEntries('Orders\nShipments', []).entries)
+test('the Markdown export groups tags and links under each feature once', () => {
+  const project = batchAdd(blank('Shop'), parseEntries('Orders | | | cart, delivery\nShipments', []).entries)
   const [orders, shipments] = project.features
   project.links.push({
     id: 'dispatch',
@@ -82,13 +93,24 @@ test('the Markdown export shows missing details in a newly pasted design', () =>
     note: '',
   })
   const output = markdown(project)
-  expect(output).toContain('### Orders · General\n\nNo description yet.')
-  expect(output).toContain('### Orders → Component to be decided')
-  expect(output).toContain('- Data · To be decided\n- Interface · To be decided')
-  expect(output).toContain('- Loose → Shipments · dispatch')
+  expect(output).toContain('### Orders · General\n\nNo description yet.\n\n- Tags · cart, delivery')
+  expect(output).toContain('- Orders → Shipments · dispatch (loose)')
+  expect(output.match(/^### .+$/gm)).toEqual(['### Orders · General', '### Shipments · General'])
+  expect(output).not.toContain('Technical design')
 })
 
-test('the Markdown export keeps a multiline decision and its context together', () => {
+test('a new design only needs its identity, features and links', () => {
+  const project = blank('Library')
+  expect(parseProject(serializeProject(project))).toEqual({
+    id: project.id,
+    name: 'Library',
+    features: [],
+    links: [],
+  })
+  expect(schema.required).toEqual(['id', 'name', 'features', 'links'])
+})
+
+test('legacy questions and decisions round-trip in JSON and stay out of visual design documentation', () => {
   const project = crm()
   project.suggestions = false
   project.questions = [
@@ -100,28 +122,20 @@ test('the Markdown export keeps a multiline decision and its context together', 
       answer: 'Invoice on delivery.\nAllow partial invoices.',
     },
   ]
-  const output = markdown(project)
-  expect(output).toContain('## Open design questions\n\nNone.\n\n## Design decisions')
-  expect(output).toContain(
-    [
-      '**Quotes** · When to invoice?',
-      '  - Context · Delayed shipments.',
-      '    Split deliveries.',
-      '  - Invoice on delivery.',
-      '    Allow partial invoices.',
-    ].join('\n'),
-  )
+  expect(parseProject(serializeProject(project)).questions).toEqual(project.questions)
+  expect(markdown(project)).toEqual(markdown(crm()))
+  expect(markdown(project)).not.toMatch(/questions|decisions|When to invoice/i)
 })
 
-test('saving identifies the feature with a blank source reference', () => {
+test('saving identifies the feature with invalid tags', () => {
   const p = crm()
-  p.features[0].sources = ['']
-  expect(() => serializeProject(p)).toThrow(/contact.+sources/)
+  Object.assign(p.features[0], { data: [] })
+  expect(() => serializeProject(p)).toThrow(/contact.+data/)
 })
 
 test('saving identifies the question that refers to an unrelated link', () => {
   const p = crm()
-  p.questions[0].link = 'people-task'
+  p.questions = [{ id: 'accept', owner: 'quote', link: 'people-task', text: 'When to invoice?' }]
   expect(() => serializeProject(p)).toThrow(/accept.+link/)
 })
 
@@ -131,8 +145,7 @@ test('saving identifies the link and its missing endpoint', () => {
   expect(() => serializeProject(p)).toThrow(/people-quote.+missing/)
 })
 
-// Chrome commits staged bytes only on close. Use real files for both reads and external edits.
-async function openFile(duringWrite?: (path: string) => Promise<void>) {
+async function openFileWithStagedWrites(duringWrite?: (path: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), 'polaris-files-'))
   onTestFinished(() => rm(dir, { recursive: true, force: true }))
   const path = join(dir, 'map.json')
@@ -161,11 +174,11 @@ async function openFile(duringWrite?: (path: string) => Promise<void>) {
   return { path, disk, local: { ...project, name: 'My analysis' }, abort }
 }
 
-// Keep the byte count unchanged to catch checks that only compare file size.
 const external = serializeProject({ ...crm(), name: 'CRM-external' })
 
-test('a stale save detects an external edit before asking for write access', async () => {
-  const { path, disk, local } = await openFile()
+test('a stale save detects a same-size external edit before asking for write access', async () => {
+  const { path, disk, local } = await openFileWithStagedWrites()
+  expect(Buffer.byteLength(external)).toBe(Buffer.byteLength(disk.text))
   const createWritable = vi.spyOn(disk.handle, 'createWritable')
   await writeFile(path, external)
   await expect(writeProject(disk, local)).rejects.toBeInstanceOf(FileConflict)
@@ -174,14 +187,14 @@ test('a stale save detects an external edit before asking for write access', asy
 })
 
 test('an edit during a save aborts the staged write and preserves the external changes', async () => {
-  const { path, disk, local, abort } = await openFile((path) => writeFile(path, external))
+  const { path, disk, local, abort } = await openFileWithStagedWrites((path) => writeFile(path, external))
   await expect(writeProject(disk, local)).rejects.toBeInstanceOf(FileConflict)
   expect(abort).toHaveBeenCalled()
   expect(await readFile(path, 'utf8')).toBe(external)
 })
 
 test('a successful save updates the baseline for the next save', async () => {
-  const { path, disk, local } = await openFile()
+  const { path, disk, local } = await openFileWithStagedWrites()
   const saved = await writeProject(disk, local)
   expect(await readFile(path, 'utf8')).toBe(saved.text)
   expect((await readProject(saved.handle)).project).toEqual(local)
@@ -191,7 +204,7 @@ test('a successful save updates the baseline for the next save', async () => {
 
 test('a failed write leaves the original intact and surfaces the error even if cleanup fails', async () => {
   const full = new Error('Disk full')
-  const { path, disk, local, abort } = await openFile(async () => {
+  const { path, disk, local, abort } = await openFileWithStagedWrites(async () => {
     throw full
   })
   abort.mockRejectedValueOnce(new Error('Stream closed'))

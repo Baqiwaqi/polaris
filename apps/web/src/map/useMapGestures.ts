@@ -1,35 +1,28 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import type { Feature, Point } from '#design/project.ts'
 import type { CanvasProps, Gesture, MapCamera, MapTools, Pinch } from '#map/types.ts'
 import { pinchInfo, zoomAt } from '#map/viewport.ts'
 
+function cardId(target: EventTarget) {
+  return (target as Element).closest<HTMLElement>('[data-node]')?.dataset.node
+}
+
 export function useMapGestures(
   { p, move, select }: Pick<CanvasProps, 'p' | 'move' | 'select'>,
-  { box, point, size, camera, layout, offset, setCamera }: MapCamera,
+  { point, size, camera, layout, offset, setCamera }: MapCamera,
   { tool, panning, start, previewLink, choose, changeTool }: MapTools,
 ) {
   const gesture = useRef<Gesture | null>(null)
+  const tap = useRef<string | null>(null)
   const touches = useRef(new Map<number, Point>())
   const pinch = useRef<Pinch | null>(null)
   const [drag, setDrag] = useState<Feature>()
   const [holding, setHolding] = useState(false)
 
-  useEffect(() => {
-    const element = box.current!
-    // Opening the drawer on pointerup can put a different control under the finger.
-    function stopTap(event: TouchEvent) {
-      const target = event.target as Element
-      if (event.cancelable && (target === element || target.closest('.node'))) {
-        event.preventDefault()
-      }
-    }
-    element.addEventListener('touchend', stopTap, { passive: false })
-    return () => element.removeEventListener('touchend', stopTap)
-  }, [box])
-
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    tap.current = null
     const target = event.target as Element
-    if (event.button > 1 || target.closest('.overlay, .edge, .question-dot, [role=menu]')) {
+    if (event.button > 1 || target.closest('.overlay, .edge, [role=menu]')) {
       return
     }
     if (touches.current.size >= 2) {
@@ -46,7 +39,7 @@ export function useMapGestures(
       setHolding(false)
       return
     }
-    const id = target.closest<HTMLElement>('[data-node]')?.dataset.node
+    const id = cardId(target)
     const feature = panning || event.button === 1 ? undefined : p.features.find((f) => f.id === id)
     gesture.current = { id: event.pointerId, feature, start: here, camera, moved: false }
   }
@@ -114,14 +107,26 @@ export function useMapGestures(
     }
 
     const { feature, moved, preview } = current
-    if (feature && !moved) {
-      choose(feature.id)
-    } else if (preview) {
+    if (preview) {
       setCamera(current.camera)
       move(preview.id, { x: Math.round(preview.x), y: Math.round(preview.y) })
-    } else if (!moved && tool === 'connect') {
+    } else if (!moved && event.button === 0 && !panning) {
+      tap.current = feature?.id ?? ''
+    }
+  }
+
+  function onClick(event: MouseEvent<HTMLDivElement>) {
+    const keyboardActivation = event.detail === 0
+    const id = keyboardActivation ? cardId(event.target) : tap.current
+    tap.current = null
+    if (id == null) {
+      return
+    }
+    if (id) {
+      choose(id)
+    } else if (tool === 'connect') {
       changeTool('select')
-    } else if (!moved && !panning) {
+    } else {
       select('')
     }
   }
@@ -129,6 +134,6 @@ export function useMapGestures(
   return {
     drag,
     holding,
-    handlers: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish },
+    handlers: { onPointerDown, onPointerMove, onPointerUp: finish, onPointerCancel: finish, onClick },
   }
 }

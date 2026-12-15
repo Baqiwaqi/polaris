@@ -1,28 +1,35 @@
-import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ChevronDown, X } from 'lucide-react'
+import { IconButton } from '#controls/IconButton.tsx'
+import { Modal, ModalFooter } from '#controls/Modal.tsx'
 import { Glyph, symbolTitle } from '#design/Glyph.tsx'
-import { icons, key, replace, type Feature } from '#design/project.ts'
+import { featureTags, icons, key, moduleNames, replace, type Feature } from '#design/project.ts'
 import type { EditorProps } from '#design/ProjectFields.tsx'
-import { Footer, Modal } from '#shared/controls.tsx'
-import { Input } from '#shared/ui/input.tsx'
-import { Textarea } from '#shared/ui/textarea.tsx'
+import { cn } from '#shadcn/cn.ts'
+import { fieldStyles, Input } from '#shadcn/ui/input.tsx'
+import { Textarea } from '#shadcn/ui/textarea.tsx'
 
-export function FeatureEditor({
-  p,
-  feature,
-  close,
-  save,
-  technical,
-}: { feature: Feature; technical: boolean } & EditorProps) {
+export function FeatureEditor({ p, feature, close, save }: { feature: Feature } & EditorProps) {
   const [f, set] = useState(feature)
-  const [references, setReferences] = useState((feature.sources ?? []).join('\n'))
-  const [showTech, setShowTech] = useState(technical)
+  const [draftTag, setDraftTag] = useState('')
+  const tagInput = useRef<HTMLInputElement>(null)
   const [chooseIcon, setChooseIcon] = useState(false)
   const [error, setError] = useState('')
+  const tags = featureTags(f.data)
   const exists = p.features.some((n) => n.id === f.id)
-  const input = (k: keyof Feature) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    set({ ...f, [k]: e.target.value })
-    setError('')
+  const input =
+    (k: 'name' | 'group' | 'purpose') => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      set({ ...f, [k]: e.target.value })
+      setError('')
+    }
+  const withTags = (text: string) => featureTags(f.data + ',' + text).join(', ')
+  function addTags(text: string) {
+    set({ ...f, data: withTags(text) })
+    setDraftTag('')
+  }
+  function removeTag(tag: string) {
+    set({ ...f, data: tags.filter((t) => t !== tag).join(', ') })
+    tagInput.current?.focus()
   }
   const submit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -37,20 +44,7 @@ export function FeatureEditor({
       name: f.name.trim(),
       group: f.group.trim() || 'General',
       purpose: f.purpose.trim(),
-      component: f.component.trim(),
-      data: f.data.trim(),
-      contract: f.contract.trim(),
-      implementation: f.implementation?.trim() || undefined,
-      sources: references.trim()
-        ? [
-            ...new Set(
-              references
-                .split('\n')
-                .map((s) => s.trim())
-                .filter(Boolean),
-            ),
-          ]
-        : undefined,
+      data: draftTag.trim() ? withTags(draftTag) : f.data,
     }
     save(
       { ...p, features: replace(p.features, value) },
@@ -60,7 +54,7 @@ export function FeatureEditor({
   }
   return (
     <Modal title={exists ? 'Edit feature' : 'Add feature'} close={close}>
-      <form onSubmit={submit}>
+      <form className="feature-form" onSubmit={submit}>
         <div className="identity">
           <button
             type="button"
@@ -75,7 +69,7 @@ export function FeatureEditor({
           <label>
             Name
             <Input
-              data-focus={technical ? undefined : true}
+              data-focus
               required
               maxLength={70}
               value={f.name}
@@ -106,89 +100,80 @@ export function FeatureEditor({
             ))}
           </div>
         )}
-        <label>
-          Module
+        <div className="feature-field">
+          <label htmlFor="feature-module">Module</label>
           <Input
+            id="feature-module"
+            aria-describedby="module-hint"
             list="modules"
             maxLength={60}
             value={f.group}
             onChange={input('group')}
-            placeholder="Select a module or enter a new name"
+            placeholder="e.g. Sales"
           />
           <datalist id="modules">
-            {[...new Set(p.features.map((n) => n.group))].map((group) => (
+            {moduleNames(p.features).map((group) => (
               <option key={group} value={group}>
                 {group}
               </option>
             ))}
           </datalist>
-        </label>
+          <small id="module-hint">Shown on the map. Use it to filter the List.</small>
+        </div>
         <label>
-          What can the user do?
+          Description
           <Textarea
-            rows={3}
+            rows={4}
             value={f.purpose}
             onChange={input('purpose')}
-            placeholder="Describe the goal and expected behavior."
+            placeholder="What can someone do here? What happens next?"
           />
         </label>
-        <label>
-          Data
-          <Input value={f.data} onChange={input('data')} placeholder="e.g. customer, quote, email address" />
-          <small>Separate fields with commas. Shared fields can prompt a design question.</small>
-        </label>
-        <button
-          type="button"
-          className="disclosure"
-          aria-expanded={showTech}
-          onClick={() => setShowTech(!showTech)}
-        >
-          Technical design and source code {showTech ? <ChevronUp /> : <ChevronDown />}
-        </button>
-        {showTech && (
-          <>
-            <label>
-              Source references
-              <Textarea
-                data-focus={technical ? true : undefined}
-                rows={2}
-                className="code-input"
-                value={references}
-                onChange={(e) => setReferences(e.target.value)}
-                placeholder={'src/quotes.ts#acceptQuote\ntests/quotes.test.ts'}
-              />
-              <small>One path per line. Append # and a function name to point to a specific function.</small>
-            </label>
-            <label>
-              How does the code work?
-              <Textarea
-                rows={3}
-                value={f.implementation || ''}
-                onChange={input('implementation')}
-                placeholder="Where does processing start? What decisions does the code make?"
-              />
-            </label>
-            <label>
-              Component
-              <Input
-                maxLength={100}
-                value={f.component}
-                onChange={input('component')}
-                placeholder="e.g. ContractService"
-              />
-            </label>
-            <label>
-              Interface or event
-              <Textarea
-                rows={2}
-                value={f.contract}
-                onChange={input('contract')}
-                placeholder="e.g. POST /contracts or ContractSigned"
-              />
-            </label>
-          </>
-        )}
-        <Footer cancel={close} submit={exists ? 'Apply' : 'Add feature'} />
+        <div className="feature-field">
+          <label htmlFor="feature-tag">Tags</label>
+          <div
+            className={cn(
+              fieldStyles,
+              'tag-input focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/10',
+            )}
+          >
+            {tags.map((tag) => (
+              <span className="feature-tag" key={tag}>
+                <span>{tag}</span>
+                <IconButton label={'Remove tag ' + tag} onClick={() => removeTag(tag)}>
+                  <X />
+                </IconButton>
+              </span>
+            ))}
+            <Input
+              id="feature-tag"
+              ref={tagInput}
+              value={draftTag}
+              autoComplete="off"
+              placeholder={tags.length ? 'Add tag…' : 'Press Enter or comma to add a tag'}
+              onChange={(e) => {
+                const text = e.target.value
+                if (/[,;]/.test(text)) {
+                  addTags(text)
+                } else {
+                  setDraftTag(text)
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) {
+                  return
+                }
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  addTags(draftTag)
+                } else if (e.key === 'Backspace' && !draftTag && tags.length) {
+                  removeTag(tags.at(-1)!)
+                }
+              }}
+            />
+          </div>
+        </div>
+        <ModalFooter cancel={close} submit={exists ? 'Apply' : 'Add feature'} />
       </form>
     </Modal>
   )

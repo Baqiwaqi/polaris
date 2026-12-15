@@ -25,7 +25,6 @@ export default defineConfig({
           next()
         })
       },
-      // Include local shadcn/ui sources and the CSS font alongside dependency licenses.
       generateBundle: {
         order: 'post',
         handler(_, bundle) {
@@ -37,7 +36,7 @@ export default defineConfig({
           const font = new URL('LICENSE', import.meta.resolve('@fontsource-variable/dm-sans/package.json'))
           const notices = [
             readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8'),
-            'shadcn/ui\n' + readFileSync('src/shared/ui/LICENSE', 'utf8'),
+            'shadcn/ui\n' + readFileSync('src/shadcn/ui/LICENSE', 'utf8'),
             '@fontsource-variable/dm-sans\n' + readFileSync(font, 'utf8'),
             licenses.source,
           ]

@@ -1,16 +1,10 @@
 import { useMatchRoute, useNavigate } from '@tanstack/react-router'
-import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/Workspace.tsx'
+import { useWorkspace, useWorkspaceActions, useWorkspaceState } from '#app/workspace/Workspace.tsx'
 
 export function useSelection() {
   const selected = useWorkspaceState((s) => s.selected)
   const { select } = useWorkspaceActions()
   return { selected, select }
-}
-
-export function useLayer() {
-  const layer = useWorkspaceState((s) => s.layer)
-  const { setLayer } = useWorkspaceActions()
-  return { layer, technical: layer === 'tech', setLayer }
 }
 
 export function useFeaturePanel() {

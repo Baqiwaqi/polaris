@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root.tsx'
 import { Route as IndexRouteImport } from './routes/index.tsx'
 import { Route as FeaturesRouteImport } from './routes/_features.tsx'
-import { Route as QuestionsRouteImport } from './routes/questions.tsx'
 import { Route as FeaturesListRouteImport } from './routes/_features/list.tsx'
 import { Route as FeaturesMapRouteImport } from './routes/_features/map.tsx'
 
@@ -22,11 +21,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const FeaturesRoute = FeaturesRouteImport.update({
   id: '/_features',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuestionsRoute = QuestionsRouteImport.update({
-  id: '/questions',
-  path: '/questions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeaturesListRoute = FeaturesListRouteImport.update({
@@ -42,13 +36,11 @@ const FeaturesMapRoute = FeaturesMapRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/questions': typeof QuestionsRoute
   '/list': typeof FeaturesListRoute
   '/map': typeof FeaturesMapRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/questions': typeof QuestionsRoute
   '/list': typeof FeaturesListRoute
   '/map': typeof FeaturesMapRoute
 }
@@ -56,28 +48,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_features': typeof FeaturesRouteWithChildren
-  '/questions': typeof QuestionsRoute
   '/_features/list': typeof FeaturesListRoute
   '/_features/map': typeof FeaturesMapRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/questions' | '/list' | '/map'
+  fullPaths: '/' | '/list' | '/map'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/questions' | '/list' | '/map'
-  id:
-    | '__root__'
-    | '/'
-    | '/_features'
-    | '/questions'
-    | '/_features/list'
-    | '/_features/map'
+  to: '/' | '/list' | '/map'
+  id: '__root__' | '/' | '/_features' | '/_features/list' | '/_features/map'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FeaturesRoute: typeof FeaturesRouteWithChildren
-  QuestionsRoute: typeof QuestionsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -94,13 +78,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof FeaturesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/questions': {
-      id: '/questions'
-      path: '/questions'
-      fullPath: '/questions'
-      preLoaderRoute: typeof QuestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_features/list': {
@@ -137,7 +114,6 @@ const FeaturesRouteWithChildren = FeaturesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FeaturesRoute: FeaturesRouteWithChildren,
-  QuestionsRoute: QuestionsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

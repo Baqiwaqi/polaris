@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto'
-import { readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import manifest from '#package.json' with { type: 'json' }
 
 const { name, version, productName } = manifest
 const source = new URL(import.meta.resolve('@polaris/web/polaris.html'))
 const html = await readFile(source, 'utf8')
-// Only the module emitted by Vite may execute in the desktop renderer.
 const script = html.match(/<script type="module"[^>]*>(.*?)<\/script>/s)?.[1]
 if (!script) {
   throw new Error('Expected the standalone web build to contain an inline module')
@@ -22,7 +21,16 @@ const policy = [
 ].join('; ')
 const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`
 await writeFile('dist/polaris.html', html.replace('<head>', '<head>' + meta))
+await copyFile(new URL(import.meta.resolve('@polaris/web/agents/guide.md')), 'dist/guide.md')
+await copyFile(new URL(import.meta.resolve('@polaris/web/agents/polaris-design/SKILL.md')), 'dist/SKILL.md')
 await writeFile(
   'dist/package.json',
-  JSON.stringify({ name, version, productName, type: 'module', main: 'main.js' }),
+  JSON.stringify({
+    name,
+    version,
+    productName,
+    type: 'module',
+    main: 'main.js',
+    imports: { '#storage.ts': './storage.js' },
+  }),
 )

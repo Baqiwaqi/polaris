@@ -3,24 +3,25 @@
   "title": "Polaris",
   "description": "Each file holds one design. Keep IDs stable when renaming items.",
   "type": "object",
-  "required": ["id", "name", "features", "links", "questions"],
+  "required": ["id", "name", "features", "links"],
   "properties": {
     "id": { "$ref": "#/$defs/text" },
     "name": { "$ref": "#/$defs/text" },
     "suggestions": {
       "type": "boolean",
-      "description": "Suggest questions based on links and shared data. New projects start with false. Older projects without this field default to true."
+      "deprecated": true,
+      "description": "Preserved when opening and saving an older design."
     },
     "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
     "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
-    "questions": { "type": "array", "items": { "$ref": "#/$defs/question" } }
+    "questions": { "type": "array", "deprecated": true, "items": { "$ref": "#/$defs/question" } }
   },
   "$defs": {
     "text": { "type": "string", "pattern": "\\S" },
     "coordinate": { "type": "number", "exclusiveMinimum": -1000000, "exclusiveMaximum": 1000000 },
     "feature": {
       "type": "object",
-      "required": ["id", "name", "group", "icon", "x", "y", "purpose", "component", "data", "contract"],
+      "required": ["id", "name", "group", "icon", "x", "y", "purpose", "data"],
       "properties": {
         "id": { "$ref": "#/$defs/text" },
         "name": { "$ref": "#/$defs/text" },
@@ -49,17 +50,8 @@
         },
         "x": { "$ref": "#/$defs/coordinate" },
         "y": { "$ref": "#/$defs/coordinate" },
-        "purpose": { "type": "string", "description": "What can the user do?" },
-        "component": { "type": "string" },
-        "data": { "type": "string", "description": "Shared data fields, separated by commas." },
-        "contract": { "type": "string", "description": "Interface or event." },
-        "sources": {
-          "type": "array",
-          "items": { "$ref": "#/$defs/text" },
-          "description": "Paths relative to the repository root, optionally followed by #symbol.",
-          "examples": [["apps/web/src/review/questions.ts#questionsFor", "tests/review.test.ts"]]
-        },
-        "implementation": { "type": "string", "description": "How does the code implement this behavior?" }
+        "purpose": { "type": "string", "description": "Feature description." },
+        "data": { "type": "string", "description": "Feature tags, separated by commas." }
       }
     },
     "link": {

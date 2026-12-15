@@ -23,15 +23,26 @@ export function filename(p: Project) {
     .toLowerCase()
 }
 
-// A save stages text, checks the original again, then commits or aborts.
 export type ProjectFileHandle = Pick<FileSystemFileHandle, 'name' | 'kind' | 'getFile' | 'isSameEntry'> & {
   createWritable(): Promise<Pick<FileSystemWritableFileStream, 'write' | 'close' | 'abort'>>
 }
 
-export type DiskFile = { handle: ProjectFileHandle; text: string }
+type DesktopFile = {
+  kind: 'desktop'
+  name: string
+  read(): Promise<string>
+  write(original: string, text: string, stem?: string): Promise<string | null>
+  id: string
+}
 
-export async function readProject(handle: ProjectFileHandle) {
-  const text = await (await handle.getFile()).text()
+export type DiskFile = { handle: ProjectFileHandle | DesktopFile; text: string }
+
+export async function readText(handle: DiskFile['handle']) {
+  return handle.kind === 'desktop' ? handle.read() : (await handle.getFile()).text()
+}
+
+export async function readProject<Handle extends DiskFile['handle']>(handle: Handle) {
+  const text = await readText(handle)
   return { project: parseProject(text), disk: { handle, text } }
 }
 
@@ -41,21 +52,28 @@ export class FileConflict extends Error {
   }
 }
 
-// The browser stages writes until close(). Recheck after the permission dialog
-// and immediately before committing, including edits that preserve the file size.
-export async function writeProject(file: DiskFile, p: Project): Promise<DiskFile> {
+export async function assertFileUnchanged(file: DiskFile) {
+  if ((await readText(file.handle)) !== file.text) {
+    throw new FileConflict()
+  }
+}
+
+export async function writeProject(file: DiskFile, p: Project, stem?: string): Promise<DiskFile> {
   const { handle } = file
   const text = serializeProject(p)
-  const check = async () => {
-    if ((await (await handle.getFile()).text()) !== file.text) {
+  if (handle.kind === 'desktop') {
+    const name = await handle.write(file.text, text, stem)
+    if (!name) {
       throw new FileConflict()
     }
+    return { handle: { ...handle, name }, text }
   }
-  await check()
+  await assertFileUnchanged(file)
   const stream = await handle.createWritable()
   try {
     await stream.write(text)
-    await check()
+    // The browser stages writes until close().
+    await assertFileUnchanged(file)
     await stream.close()
   } catch (error) {
     await stream.abort().catch(() => {})

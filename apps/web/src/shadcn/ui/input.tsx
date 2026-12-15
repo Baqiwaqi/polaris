@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { cn } from '#shared/lib/utils.ts'
+import { cn } from '#shadcn/cn.ts'
 
 export const fieldStyles = cn(
   'w-full min-w-0 rounded-md border border-input bg-background px-[12px] py-[10px] text-base leading-[1.5] font-[420] tracking-[-0.004em] shadow-control outline-none transition-[border-color,box-shadow]',

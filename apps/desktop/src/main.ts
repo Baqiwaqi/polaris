@@ -1,33 +1,29 @@
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { app, BrowserWindow, dialog, protocol, session } from 'electron'
+import { connectStorage } from '#storage.ts'
 
-const editor = 'polaris://app/'
+const port = !app.isPackaged && process.env.POLARIS_DEV_PORT
+const development = port && /^\d{1,5}$/.test(port)
+const editor = development ? `http://127.0.0.1:${port}/` : 'polaris://app/'
 protocol.registerSchemesAsPrivileged([{ scheme: 'polaris', privileges: { standard: true, secure: true } }])
 
-// Chromium supplies handles for files the user selected in the system picker.
-const allowFile = (
-  origin: string,
-  permission: string,
-  details: Electron.FilesystemPermissionRequest | Electron.PermissionCheckHandlerHandlerDetails,
-) =>
-  origin.split('#')[0] === editor &&
-  permission === 'fileSystem' &&
-  details.isDirectory === false &&
-  details.filePath?.toLowerCase().endsWith('.json') === true
-
 async function serveEditor() {
+  session.defaultSession.setPermissionCheckHandler(() => false)
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, respond) => respond(false))
+  if (development) {
+    process.on('message', (message) => {
+      if (message === 'restart') {
+        app.quit()
+      }
+    })
+    return
+  }
   const html = await readFile(new URL('./polaris.html', import.meta.url), 'utf8')
   protocol.handle('polaris', ({ url }) =>
     url.split('#')[0] === editor
       ? new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
       : new Response(null, { status: 404 }),
-  )
-
-  session.defaultSession.setPermissionCheckHandler((_contents, permission, origin, details) =>
-    allowFile(origin, permission, details),
-  )
-  session.defaultSession.setPermissionRequestHandler((_contents, permission, respond, details) =>
-    respond(allowFile(details.requestingUrl, permission, details)),
   )
 }
 
@@ -38,8 +34,14 @@ async function openWindow() {
     height: 900,
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+      preload: fileURLToPath(new URL('./preload.cjs', import.meta.url)),
+    },
   })
+  connectStorage(window, editor)
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   window.webContents.on('will-prevent-unload', (event) => {
@@ -54,6 +56,8 @@ async function openWindow() {
     // Electron treats preventing this event as permission to leave.
     if (choice === 1) {
       event.preventDefault()
+    } else if (development) {
+      process.send?.('cancel-restart')
     }
   })
   window.once('ready-to-show', () => window.show())

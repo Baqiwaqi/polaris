@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { Button } from '#shared/ui/button.tsx'
+import { Button } from '#shadcn/ui/button.tsx'
 
 test('a domain can override a button color without losing the rest of the Polaris variant', () => {
   const html = renderToStaticMarkup(

@@ -10,23 +10,27 @@ function filePickers(): FilePickers {
   return window.self === window.top ? (window as Window & FilePickers) : {}
 }
 
-export function pickFileToOpen() {
-  return filePickers().showOpenFilePicker?.({ types })
+export function directoryPicker() {
+  return filePickers().showDirectoryPicker
 }
 
-export function pickFileToSave(suggestedName: string) {
-  return filePickers().showSaveFilePicker?.({ types, suggestedName })
+export function pickFileToOpen(startIn?: FileSystemDirectoryHandle) {
+  return filePickers().showOpenFilePicker?.({ types, startIn })
+}
+
+export function pickFileToSave(suggestedName: string, startIn?: FileSystemDirectoryHandle) {
+  return filePickers().showSaveFilePicker?.({ types, suggestedName, startIn })
 }
 
 export function download(p: Project, format: 'md' | 'json') {
-  const json = format === 'json'
-  const blob = new Blob([json ? serializeProject(p) : markdown(p)], {
-    type: json ? 'application/json' : 'text/markdown;charset=utf-8',
-  })
-  const url = URL.createObjectURL(blob)
+  const type = format === 'json' ? 'application/json' : 'text/markdown'
+  const text = format === 'json' ? serializeProject(p) : markdown(p)
+  downloadFile(p, format, `data:${type};charset=utf-8,${encodeURIComponent(text)}`)
+}
+
+export function downloadFile(p: Project, format: 'md' | 'json' | 'png', url: string) {
   const a = document.createElement('a')
   a.href = url
   a.download = filename(p) + '.' + format
   a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
 }

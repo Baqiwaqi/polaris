@@ -1,22 +1,15 @@
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, useContext } from 'react'
 import { useStore } from 'zustand'
 import type { Workspace, WorkspaceProps, WorkspaceState } from '#app/workspace/types.ts'
 import { useWorkspaceStore } from '#app/workspace/useWorkspaceStore.ts'
-import { questionsFor } from '#review/questions.ts'
 
 const WorkspaceContext = createContext<Workspace | null>(null)
 
 export function WorkspaceProvider({ files, announce, children }: WorkspaceProps) {
   const project = files.active.project
   const store = useWorkspaceStore(project)
-  const questions = useMemo(() => questionsFor(project), [project])
-  const openQuestions = useMemo(() => questions.filter((q) => !q.answer), [questions])
 
-  return (
-    <WorkspaceContext value={{ files, announce, store, project, questions, openQuestions }}>
-      {children}
-    </WorkspaceContext>
-  )
+  return <WorkspaceContext value={{ files, announce, store, project }}>{children}</WorkspaceContext>
 }
 
 export function useWorkspace() {

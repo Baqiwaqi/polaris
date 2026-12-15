@@ -1,9 +1,18 @@
 import { Check } from 'lucide-react'
 import type { Link, Project } from '#design/project.ts'
-import { NativeSelect } from '#shared/ui/native-select.tsx'
+import { NativeSelect } from '#shadcn/ui/native-select.tsx'
 
 type Commit = (p: Project, message: string, selected?: string) => void
 export type EditorProps = { p: Project; close: () => void; save: Commit }
+
+export function LinkKindLabel({ kind }: { kind: Link['kind'] }) {
+  return (
+    <>
+      <i className={`link-line ${kind}`} />
+      {kind === 'direct' ? 'Direct' : 'Loose'}
+    </>
+  )
+}
 
 export function LinkType({ kind, change }: { kind: Link['kind']; change: (kind: Link['kind']) => void }) {
   return (
@@ -19,8 +28,7 @@ export function LinkType({ kind, change }: { kind: Link['kind']; change: (kind: 
             onClick={() => change(value)}
           >
             <b>
-              <i className={value === 'loose' ? 'dash' : ''} />
-              {value === 'direct' ? 'Direct' : 'Loose'}
+              <LinkKindLabel kind={value} />
               {kind === value && <Check />}
             </b>
             <small>{value === 'direct' ? 'Required in this step' : 'Can run later'}</small>

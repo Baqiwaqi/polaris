@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { DropdownMenu as Menu } from 'radix-ui'
-import { cn } from '#shared/lib/utils.ts'
+import { cn } from '#shadcn/cn.ts'
 
 export const DropdownMenu = Menu.Root
 export const DropdownMenuTrigger = Menu.Trigger

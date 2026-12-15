@@ -32,11 +32,10 @@ export default defineConfig({
     'vitest/valid-expect': ['error', { maxArgs: 2 }],
   },
   overrides: [
-    domain('shared'),
-    domain('controls'),
-    domain('design', 'controls', 'shared'),
-    domain('map', 'design', 'controls', 'shared'),
-    domain('review', 'design', 'shared'),
-    domain('documents', 'design', 'review', 'examples', 'shared'),
+    domain('shadcn'),
+    domain('controls', 'shadcn'),
+    domain('design', 'controls', 'shadcn'),
+    domain('map', 'design', 'controls', 'shadcn'),
+    domain('documents', 'design', 'examples', 'controls', 'shadcn'),
   ],
 })

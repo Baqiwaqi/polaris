@@ -18,8 +18,11 @@ export function validateProject(raw: unknown): Project {
   }
   for (const field of ['features', 'links', 'questions'] as const) {
     const list = p[field]
+    if (field === 'questions' && list === undefined) {
+      continue
+    }
     if (!Array.isArray(list)) {
-      bad(field + ' must be an array.')
+      return bad(field + ' must be an array.')
     }
     const ids = new Set<string>()
     for (const [index, item] of list.entries()) {
@@ -32,8 +35,8 @@ export function validateProject(raw: unknown): Project {
       ids.add(item.id)
     }
   }
-  const features = new Set(p.features.map((f) => f.id))
-  for (const f of p.features) {
+  const featureIds = new Set(p.features.map((f) => f.id))
+  const features = p.features.map((f) => {
     const prefix = 'Feature ' + f.id + ' — '
     if (!icons.includes(f.icon)) {
       bad(prefix + 'unknown icon.')
@@ -44,24 +47,23 @@ export function validateProject(raw: unknown): Project {
     if (!text(f.name) || !text(f.group)) {
       bad(prefix + 'provide a name and a group.')
     }
-    for (const field of ['purpose', 'component', 'data', 'contract'] as const) {
+    for (const field of ['purpose', 'data'] as const) {
       if (typeof f[field] !== 'string') {
         bad(prefix + field + ' must be a string.')
       }
     }
-    if (f.implementation !== undefined && typeof f.implementation !== 'string') {
-      bad(prefix + 'implementation must be a string.')
+    const feature = { ...f }
+    for (const field of ['component', 'contract', 'implementation', 'sources']) {
+      Reflect.deleteProperty(feature, field)
     }
-    if (f.sources !== undefined && (!Array.isArray(f.sources) || !f.sources.every(text))) {
-      bad(prefix + 'sources must be an array of source references.')
-    }
-  }
+    return feature
+  })
   const pairs = new Set<string>()
   for (const l of p.links) {
     const prefix = 'Link ' + l.id + ' — '
     const pair = JSON.stringify([l.from, l.to].sort())
-    if (!features.has(l.from) || !features.has(l.to)) {
-      bad(prefix + 'unknown feature ' + (!features.has(l.from) ? l.from : l.to) + '.')
+    if (!featureIds.has(l.from) || !featureIds.has(l.to)) {
+      bad(prefix + 'unknown feature ' + (!featureIds.has(l.from) ? l.from : l.to) + '.')
     }
     if (l.from === l.to || pairs.has(pair)) {
       bad(prefix + 'choose two distinct features that are not already linked.')
@@ -74,7 +76,7 @@ export function validateProject(raw: unknown): Project {
     }
     pairs.add(pair)
   }
-  for (const q of p.questions) {
+  for (const q of p.questions ?? []) {
     const prefix = 'Question ' + q.id + ' — '
     if (
       !text(q.text) ||
@@ -83,8 +85,8 @@ export function validateProject(raw: unknown): Project {
       bad(prefix + 'check the question text and optional fields.')
     }
     if (
-      !features.has(q.owner) ||
-      (q.other !== undefined && (!features.has(q.other) || q.other === q.owner))
+      !featureIds.has(q.owner) ||
+      (q.other !== undefined && (!featureIds.has(q.other) || q.other === q.owner))
     ) {
       bad(prefix + 'check the feature IDs in owner and other.')
     }
@@ -99,5 +101,5 @@ export function validateProject(raw: unknown): Project {
       }
     }
   }
-  return p
+  return { ...p, features }
 }

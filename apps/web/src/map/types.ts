@@ -1,18 +1,17 @@
-import type { Feature, Link, Point, Project, Question } from '#design/project.ts'
+import type { Feature, Link, Point, Project } from '#design/project.ts'
 import type { Layout } from '#map/geometry.ts'
 import type { useMapCamera } from '#map/useMapCamera.ts'
 import type { useMapFilters } from '#map/useMapFilters.ts'
 import type { useMapTools } from '#map/useMapTools.ts'
 
-export type Layer = 'function' | 'tech'
 export type Tool = 'select' | 'pan' | 'connect'
 export type ToolState = { tool: Tool; start?: string; pointer?: Point }
-export type MapFocus = { id: string }
-export type Filter = 'all' | 'nearby' | 'questions' | `group:${string}`
+export type MapFocusRequest = { id: string }
+export type Filter = 'all' | 'nearby' | `group:${string}`
 export type Camera = Point & { k: number }
 export type CameraState = {
   manual: Camera | null
-  focus: MapFocus | null
+  focus: MapFocusRequest | null
   layout: Layout
   selected: string
   featureCount: number
@@ -36,10 +35,6 @@ export type CanvasProps = {
   onLinkStart: () => void
   selected: string
   select: (id: string) => void
-  technical: boolean
-  setLayer: (layer: Layer) => void
-  open: Array<Question>
-  question: (question: Question) => void
   search: () => void
   add: () => void
   editLink: (link: Link) => void
@@ -48,6 +43,6 @@ export type CanvasProps = {
   undo?: () => void
   redo?: () => void
   help: () => void
-  focus: MapFocus | null
+  focus: MapFocusRequest | null
   onCenter: (point: Point) => void
 }

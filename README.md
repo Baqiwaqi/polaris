@@ -1,6 +1,6 @@
 # Polaris
 
-Map software features, link them to source files, and record design decisions. Polaris runs offline on the desktop and in your browser. Save each map as JSON.
+Map software features, show how they connect, and record design decisions. Polaris runs offline on the desktop and in your browser. Save each map as JSON.
 
 ![CRM map showing how Quotes connects to Customers, Products, Invoices and Email](docs/crm-map.png)
 
@@ -22,27 +22,29 @@ Open the local URL printed by Vite. Run `pnpm dev:desktop` to open the same edit
 
 Use Back and Forward to switch between views. You can also open a view directly with `#/map`, `#/list`, or `#/questions` after the file name. The URL identifies the view only. Save your project as JSON before reloading or closing the tab.
 
+### Choose where projects are saved
+
+Click the project name and open **Settings → Storage**. The desktop app saves new projects in the **Polaris** folder inside Documents. Use **Change folder** to pick another location or **Open folder** to see your files. In a supported browser, use **Choose folder** once. The browser may ask you to renew access later.
+
+**Save** names a new JSON file after your project, adding a number if the name is taken. Existing projects keep their file when you change the default folder. Use **Save as…** to choose a different file. Turn on **Auto-save** to save changes to open projects after a one-second pause. It starts off.
+
+Older projects still open. Saving or exporting a project omits component names, interfaces, implementation notes and source paths. To keep the original file, use **Save as…** before editing.
+
 ## Decide when to invoice
 
 1. In the [CRM example](examples/crm.json), click **Quotes** and open the question about invoicing.
 2. Enter “Invoice after delivery. If billing is offline, retry later.” Check **Make this link loose** and click **Record decision**.
 3. Click the dashed line to **Invoices**. Change the label to `after delivery`, clear the old note, and click **Apply**.
 
-## Find a feature by source file
+## Find a feature
 
-Choose [Polaris](examples/polaris.json) from the project menu. Search for `apps/web/src/documents/files.ts`, select **JSON files**, and switch to **Technical** to see how [`writeProject`](apps/web/src/documents/files.ts) detects conflicting edits.
-
-Search for `apps/web/src/documents/useFileOperations.ts#useFileConflict` to see when Polaris checks the file, or `apps/web/src/documents/browserFiles.ts#download` to trace a Markdown export.
-
-Search for `apps/web/src/map/useMapGestures.ts#useMapGestures` to see how **Mind map** handles a drag, or `apps/web/src/app/workspace/useHistory.ts#useHistory` to see how **Project** keeps your undo history when you switch views.
-
-Search for `apps/web/src/app/styles/theme.css` to find the Polaris theme or `apps/web/src/shared/ui/dialog.tsx#DialogContent` to trace the shared dialog used by **Features**.
-
-Search for `apps/desktop/src/main.ts#openWindow` to see how Electron opens the editor and warns about unsaved changes.
+Choose [Polaris](examples/polaris.json) from the project menu. Press **Ctrl K** or **⌘ K**, search for `storage` and select **JSON files**. Search matches feature names, modules, descriptions and tags.
 
 ## Map your own project
 
-Choose **New project** from the project menu. Add two features, select the chain icon, then click the cards in order.
+Choose **New project** from the project menu. Use **+ Feature** to add each feature. The module appears under its name on the map and lets you filter the List. Press Enter or type a comma to add a tag.
+
+To link two features, select the chain icon in the bottom toolbar. Click the starting feature, then the destination. Choose **Direct** if both steps must finish together or **Loose** if the next step can wait. Click **Link**.
 
 **Save before closing the tab.** If the file changes on disk, use **Save as…** to keep your edits in a copy, then reopen the original with **Open JSON**.
 

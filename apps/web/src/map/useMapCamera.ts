@@ -23,7 +23,6 @@ export function useMapCamera(
     setCamera(null)
   }
 
-  // Each focus request has its own identity, even when it targets the same card.
   const neighborhoodChanged =
     filter === 'nearby' && (selected !== view.selected || featureCount !== view.featureCount)
   if (focus && focus !== view.focus) {

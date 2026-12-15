@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./agents/*": "./src/documents/agents/*",
+    "./dev": "./scripts/dev.mjs",
     "./polaris.html": "./dist/polaris.html"
   },
   "imports": {
@@ -11,9 +13,8 @@
     "#design/*": "./src/design/*",
     "#documents/*": "./src/documents/*",
     "#map/*": "./src/map/*",
-    "#review/*": "./src/review/*",
     "#routeTree.gen.ts": "./src/routeTree.gen.ts",
-    "#shared/*": "./src/shared/*",
+    "#shadcn/*": "./src/shadcn/*",
     "#examples/*": "@polaris/examples/*"
   },
   "scripts": {
@@ -27,6 +28,7 @@
     "@tanstack/react-router": "catalog:",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "idb-keyval": "catalog:",
     "lucide-react": "^1.91.0",
     "radix-ui": "^1.8.4",
     "react": "catalog:",

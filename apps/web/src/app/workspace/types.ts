@@ -1,25 +1,22 @@
 import type { ReactNode } from 'react'
 import type { StoreApi } from 'zustand/vanilla'
-import type { Feature, Link, Point, Project, Question } from '#design/project.ts'
+import type { Feature, Link, Point, Project } from '#design/project.ts'
 import type { Documents } from '#documents/types.ts'
-import type { Layer, MapFocus } from '#map/types.ts'
-import type { Deletion } from '#shared/controls.tsx'
+import type { MapFocusRequest } from '#map/types.ts'
 
 export type Announce = (message: string) => void
 export type FileAction = 'reload' | 'close'
+export type Deletion = { label: string; text: string; confirm: () => void }
 export type Dialog =
   | { kind: 'feature'; value: Feature }
   | { kind: 'link'; value: Link }
-  | { kind: 'decision'; value: Question }
-  | { kind: 'ask'; owner: string; question?: Question }
   | { kind: 'confirm'; item: Deletion }
   | { kind: 'discard'; action: FileAction }
-  | { kind: 'search' | 'new' | 'rename' | 'help' | 'batch' }
+  | { kind: 'search' | 'new' | 'rename' | 'help' | 'batch' | 'settings' }
 
 export type WorkspaceState = {
   selected: string
-  layer: Layer
-  focus: MapFocus | null
+  focus: MapFocusRequest | null
   center: Point
   compact: boolean
   details: boolean
@@ -29,7 +26,6 @@ export type WorkspaceState = {
   actions: {
     select: (id: string) => void
     focusFeature: (id: string) => void
-    setLayer: (layer: Layer) => void
     setCenter: (center: Point) => void
     setCompact: (compact: boolean) => void
     dismissPanel: () => void
@@ -52,7 +48,5 @@ export type Workspace = {
   files: Documents
   announce: Announce
   project: Project
-  questions: Array<Question>
-  openQuestions: Array<Question>
   store: StoreApi<WorkspaceState>
 }

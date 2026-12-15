@@ -6,10 +6,9 @@ import { crm, polaris } from '#documents/examples.ts'
 test('each workspace starts with its own selection, map settings, dialog and history', () => {
   const project = crm()
   const first = createWorkspaceStore(project, false)
-  const { select, setLayer, setCenter, record, open } = first.getState().actions
+  const { select, setCenter, record, open } = first.getState().actions
   expect(first.getState().selected).toBe('quote')
   select('contact')
-  setLayer('tech')
   setCenter({ x: 25, y: 45 })
   record(project)
   open({ kind: 'search' })
@@ -18,14 +17,13 @@ test('each workspace starts with its own selection, map settings, dialog and his
   expect(second.getState()).toMatchObject({
     selected: 'map',
     details: false,
-    layer: 'function',
     center: { x: 0, y: 0 },
     past: [],
     future: [],
   })
   expect(second.getState().dialog).toBeUndefined()
   expect(createWorkspaceStore(blank('New project'), false).getState().selected).toBe('')
-  expect(first.getState()).toMatchObject({ selected: 'contact', layer: 'tech', dialog: { kind: 'search' } })
+  expect(first.getState()).toMatchObject({ selected: 'contact', dialog: { kind: 'search' } })
 })
 
 test('closing a compact panel keeps the selection and closing the desktop panel clears it', () => {

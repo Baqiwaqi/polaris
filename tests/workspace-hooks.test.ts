@@ -10,7 +10,7 @@ import { act, createElement, createRef, Fragment, useImperativeHandle } from 're
 import { createRoot } from 'react-dom/client'
 import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { AppLayout } from '#app/AppLayout.tsx'
-import { useWorkspace, useWorkspaceState } from '#app/Workspace.tsx'
+import { useWorkspace, useWorkspaceState } from '#app/workspace/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
 import { useHistory } from '#app/workspace/useHistory.ts'
 import { useFeaturePanel, useSelection, useShowOnMap } from '#app/workspace/useSelection.ts'
@@ -56,9 +56,15 @@ async function workspace() {
     history: createMemoryHistory({ initialEntries: ['/list'] }),
     routeTree: root.addChildren(routes),
   })
-  const app = createRoot(document.createElement('div'))
+  const container = document.createElement('div')
+  const app = createRoot(container)
   await router.load()
   await act(async () => app.render(createElement(RouterProvider, { router })))
+  expect(session.current).toBeNull()
+  const crm = [...container.querySelectorAll('button')].find((button) =>
+    button.textContent.includes('CRM platform'),
+  )
+  await act(async () => crm!.click())
   return {
     get current() {
       return session.current!
@@ -115,10 +121,6 @@ test('editor actions use the latest map center without updating the selection', 
   expect(view.current.dialog).toMatchObject({ kind: 'link', value: { from: 'quote', to: '' } })
   act(() => editor.editLink(project.links[0]))
   expect(view.current.dialog).toEqual({ kind: 'link', value: project.links[0] })
-  act(() => editor.ask('quote'))
-  expect(view.current.dialog).toEqual({ kind: 'ask', owner: 'quote' })
-  act(() => editor.decide(project.questions[0]))
-  expect(view.current.dialog).toEqual({ kind: 'decision', value: project.questions[0] })
   const item = { label: 'Quotes', text: 'Remove quotes?', confirm: vi.fn<() => void>() }
   act(() => editor.confirmDelete(item))
   expect(view.current.dialog).toEqual({ kind: 'confirm', item })
@@ -175,8 +177,6 @@ test('one project keeps its history across routes and resets when a new one open
   act(() => view.current.files.add(blank('New project')))
   expect(view.current.undo).toBeUndefined()
   expect(view.current.selection.inspected).toBeUndefined()
-  act(() => view.current.editor.ask())
-  expect(view.current.dialog).toBeUndefined()
   act(() => view.current.editor.fileAction('close'))
   expect(view.current.dialog).toEqual({ kind: 'discard', action: 'close' })
 })

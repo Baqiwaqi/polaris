@@ -7,7 +7,6 @@ const historyLimit = 60
 export function createWorkspaceStore(project: Project, compact: boolean) {
   return createStore<WorkspaceState>()((set, get) => ({
     selected: project.features.find((f) => f.id === 'quote')?.id ?? project.features[0]?.id ?? '',
-    layer: 'function',
     focus: null,
     center: { x: 0, y: 0 },
     compact,
@@ -17,7 +16,6 @@ export function createWorkspaceStore(project: Project, compact: boolean) {
     actions: {
       select: (id) => set({ selected: id, details: !!id }),
       focusFeature: (id) => set({ selected: id, details: !!id, focus: { id } }),
-      setLayer: (layer) => set({ layer }),
       setCenter: (center) => set({ center }),
       setCompact: (compact) => set({ compact, details: !compact }),
       dismissPanel() {
@@ -34,7 +32,6 @@ export function createWorkspaceStore(project: Project, compact: boolean) {
       },
       open: (dialog) => set({ dialog }),
       close: () => set({ dialog: undefined }),
-      // The active document owns the current version. Only keep previous and undone versions here.
       record(current) {
         set(({ past }) => ({ past: [...past, current].slice(-historyLimit), future: [], dialog: undefined }))
       },

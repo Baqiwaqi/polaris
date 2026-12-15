@@ -1,18 +1,29 @@
 # Polaris
 
-Organize changes by domain. Keep a rule, the UI that uses it, and its styles in the same folder under `apps/web/src/`. Before adding or moving files, use the [ownership and import rules](docs/CONTRIBUTING.md#domain-structure). When naming a concept, use the [glossary](GLOSSARY.md).
+Organize code by domain. Name folders so the path alone shows which feature or layer owns a file, as in `map/geometry.ts` or `app/workspace/useHistory.ts`. Avoid catch-all folders such as `shared/`, `utils/`, and `modules/`.
+
+Keep a rule, the UI that uses it, and its styles in the same folder under `apps/web/src/`. Keep helpers, hooks, and types with their owner even when another domain imports them.
+
+Before adding or moving files, follow the [ownership and import rules](docs/CONTRIBUTING.md#domain-structure). When naming a concept, use the [glossary](GLOSSARY.md).
+
+Keep plans, progress updates, and findings in chat. Create or edit Markdown files only when the user explicitly asks for those changes.
+
+Make intent clear through names, structure, and tests. Remove comments that repeat the code or excuse workarounds. Keep license notices, necessary tool directives, public API contracts, and explanations of external constraints the code cannot express. Use `no-comments` for comment reviews and `architect` when a finding calls for a redesign.
+
+Never use `useEffect` or `setTimeout` to mask a race or wait for a render. Derive values during render, handle user actions in event handlers, and wait for observable conditions in tests. Reserve effects for synchronizing with external systems and timers for intentional delays or deadlines. Clean up subscriptions and timers.
 
 Use [import aliases](docs/CONTRIBUTING.md#import-aliases) for internal imports, including files in the same folder. Keep project rules usable from Node and the browser. Put React state, file pickers, and DOM access outside those rules. Keep the offline build self-contained.
 
 The [web app](apps/web/) owns the React editor for both platforms. Keep Electron window management and permissions in [apps/desktop/](apps/desktop/). The desktop build consumes the standalone web artifact through the pnpm workspace. Keep Node access out of the renderer.
 
-When moving source files or renaming symbols, update the [Polaris walkthrough](examples/polaris.json) and its search examples. Run `pnpm check:designs --root .` for paths and check the optional `#symbol` names against the code.
+When changing feature behavior, update the [Polaris example](examples/polaris.json) and its search examples as needed. Run `pnpm check:designs --root .` to validate the example designs.
 
 ## UI and assets
 
-- Reuse the [local shadcn/ui components](apps/web/src/shared/ui/) and [shared controls](apps/web/src/shared/controls.tsx). Follow the [component conventions](docs/CONTRIBUTING.md#ui-and-assets) when adding a primitive. Keep domain behavior and layout with the owning domain.
+- Reserve [shadcn/](apps/web/src/shadcn/) for local shadcn/ui primitives and their dependencies. Follow the [component conventions](docs/CONTRIBUTING.md#ui-and-assets) when adding a primitive.
+- Reuse [Modal and ModalFooter](apps/web/src/controls/Modal.tsx) and [IconButton](apps/web/src/controls/IconButton.tsx). Start new UI in its domain. Move a control to `controls/` only when multiple domains use it and it needs no domain data or behavior.
 - Use the Polaris [theme](apps/web/src/app/styles/theme.css) for colors, radii, and shadows. Keep Tailwind, DM Sans, and base styles in [globals.css](apps/web/src/app/styles/globals.css). Use Lucide for icons.
-- Put branding in `apps/web/src/app/assets/`, domain assets in `apps/web/src/<domain>/assets/`, and assets reused across domains in `apps/web/src/shared/assets/`. Import assets through Vite so the offline HTML contains them. Reserve `public/` for files that must keep a fixed URL.
+- Put branding in `apps/web/src/app/assets/` and other assets in the owning domain's `assets/` folder. Import assets through Vite so the offline HTML contains them. Reserve `public/` for files that must keep a fixed URL.
 
 ## Commands
 

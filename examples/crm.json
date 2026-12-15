@@ -1,7 +1,6 @@
 {
   "id": "crm",
   "name": "CRM platform",
-  "suggestions": true,
   "features": [
     {
       "id": "contact",
@@ -11,9 +10,7 @@
       "x": -286,
       "y": -205,
       "purpose": "Record the people who work for each customer, their roles and how to reach them.",
-      "component": "Address book",
-      "data": "contact, email address",
-      "contract": "GET /customers/{id}/contacts"
+      "data": "contact, email address"
     },
     {
       "id": "box",
@@ -23,9 +20,7 @@
       "x": 0,
       "y": -262,
       "purpose": "Manage the product catalog and set prices for new quotes.",
-      "component": "Catalog",
-      "data": "product, price, tax rate",
-      "contract": "GET /products/{id}"
+      "data": "product, price, tax rate"
     },
     {
       "id": "payment",
@@ -35,9 +30,7 @@
       "x": 286,
       "y": -205,
       "purpose": "Record full and partial payments and calculate the outstanding balance.",
-      "component": "Payment ledger",
-      "data": "payment, invoice number, balance",
-      "contract": "POST /payments"
+      "data": "payment, invoice number, balance"
     },
     {
       "id": "people",
@@ -47,9 +40,7 @@
       "x": -358,
       "y": 0,
       "purpose": "Manage customer profiles and review each customer’s contacts and activities.",
-      "component": "Customer registry",
-      "data": "customer, billing address, customer ID",
-      "contract": "GET /customers/{id}"
+      "data": "customer, billing address, customer ID"
     },
     {
       "id": "quote",
@@ -59,9 +50,7 @@
       "x": 0,
       "y": 0,
       "purpose": "Create and send quotes. Track which quotes each customer has accepted or declined.",
-      "component": "Quote service",
-      "data": "customer, product, quote, total",
-      "contract": "POST /quotes/{id}/accept"
+      "data": "customer, product, quote, total"
     },
     {
       "id": "receipt",
@@ -71,9 +60,7 @@
       "x": 358,
       "y": 0,
       "purpose": "Create invoices from accepted quotes and track due dates and outstanding balances.",
-      "component": "Billing",
-      "data": "quote, invoice number, due date",
-      "contract": "POST /invoices"
+      "data": "quote, invoice number, due date"
     },
     {
       "id": "task",
@@ -83,9 +70,7 @@
       "x": -286,
       "y": 205,
       "purpose": "Schedule a follow-up with a customer and assign it to a team member.",
-      "component": "Task manager",
-      "data": "task, assignee, deadline",
-      "contract": "POST /tasks"
+      "data": "task, assignee, deadline"
     },
     {
       "id": "mail",
@@ -95,9 +80,7 @@
       "x": 0,
       "y": 262,
       "purpose": "Send messages with attachments and track delivery.",
-      "component": "Mail service",
-      "data": "email address, message, attachment",
-      "contract": "MessageQueued"
+      "data": "email address, message, attachment"
     },
     {
       "id": "bell",
@@ -107,9 +90,7 @@
       "x": 286,
       "y": 205,
       "purpose": "Send a reminder when an overdue invoice still has an outstanding balance.",
-      "component": "Scheduler",
-      "data": "due date, message, reminder date",
-      "contract": "InvoiceOverdue"
+      "data": "due date, message, reminder date"
     }
   ],
   "links": [
@@ -184,40 +165,6 @@
       "label": "delivery",
       "note": "Send the reminder to the billing contact.",
       "kind": "loose"
-    }
-  ],
-  "questions": [
-    {
-      "id": "accept",
-      "owner": "quote",
-      "other": "receipt",
-      "link": "quote-receipt",
-      "text": "Should accepting a quote immediately create an invoice?",
-      "reason": "Some orders are billed on delivery. Can a customer accept a quote if billing is temporarily unavailable?"
-    },
-    {
-      "id": "price",
-      "owner": "quote",
-      "other": "box",
-      "link": "box-quote",
-      "text": "What happens to a sent quote when the product price changes?",
-      "reason": "Decide whether each line keeps its original price and when a revised quote is needed."
-    },
-    {
-      "id": "customer",
-      "owner": "people",
-      "other": "quote",
-      "link": "people-quote",
-      "text": "Should an address change appear on existing quotes?",
-      "reason": "Customers and Quotes share customer data. Which details should a quote keep when it is issued?"
-    },
-    {
-      "id": "invoice",
-      "owner": "receipt",
-      "other": "payment",
-      "link": "receipt-payment",
-      "text": "Can a partial payment mark an invoice as paid?",
-      "reason": "Decide when to recalculate the outstanding balance."
     }
   ]
 }

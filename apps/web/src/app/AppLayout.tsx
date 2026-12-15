@@ -3,11 +3,16 @@ import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AppHeader } from '#app/AppHeader.tsx'
 import { EditorDialogs } from '#app/EditorDialogs.tsx'
-import { WorkspaceProvider, useWorkspace } from '#app/Workspace.tsx'
+import logo from '#app/assets/polaris.svg?inline'
+import { WorkspaceProvider, useWorkspace } from '#app/workspace/Workspace.tsx'
 import { useEditor } from '#app/workspace/useEditor.ts'
+import { IconButton } from '#controls/IconButton.tsx'
+import { blank } from '#design/project.ts'
 import { DocumentControls } from '#documents/DocumentControls.tsx'
+import { ProjectPicker } from '#documents/ProjectPicker.tsx'
 import { useDocuments } from '#documents/useDocuments.ts'
-import { IconButton } from '#shared/controls.tsx'
+
+const noticeDurationMs = 3200
 
 export function AppLayout() {
   const navigate = useNavigate()
@@ -15,13 +20,26 @@ export function AppLayout() {
   const [session, setSession] = useState(0)
   const [notice, setNotice] = useState<{ message: string }>()
   const files = useDocuments(onLoad, announce)
+  const choosing = session === 0
+  const title = choosing ? 'Choose a project' : (files.dirty ? '• ' : '') + files.active.project.name
+  useEffect(() => {
+    document.title = title + ' · Polaris'
+  }, [title])
 
-  function onLoad() {
-    // Switching or reloading a project starts fresh. Changing views keeps the session.
-    setSession((version) => version + 1)
+  function showMap() {
     if (!matchRoute({ to: '/map' })) {
       void navigate({ to: '/map', replace: true })
     }
+  }
+  function onLoad() {
+    setSession((version) => version + 1)
+    if (!choosing) {
+      showMap()
+    }
+  }
+  function createProject(name: string) {
+    files.add(blank(name))
+    showMap()
   }
   function announce(message: string) {
     setNotice({ message })
@@ -30,17 +48,21 @@ export function AppLayout() {
     if (!notice) {
       return
     }
-    const timer = window.setTimeout(() => setNotice(undefined), 3200)
+    const timer = window.setTimeout(() => setNotice(undefined), noticeDurationMs)
     return () => window.clearTimeout(timer)
   }, [notice])
 
   return (
-    <div className="app" inert={files.busy} aria-busy={files.busy}>
-      <WorkspaceProvider key={session} files={files} announce={announce}>
-        <AppHeader />
-        <ProjectView />
-        <EditorDialogs />
-      </WorkspaceProvider>
+    <div className="app" inert={files.blocking} aria-busy={files.busy}>
+      {choosing ? (
+        <ProjectPicker files={files} logo={logo} create={createProject} />
+      ) : (
+        <WorkspaceProvider key={session} files={files} announce={announce}>
+          <AppHeader />
+          <ProjectView />
+          <EditorDialogs />
+        </WorkspaceProvider>
+      )}
       {notice && (
         <output className="toast">
           {notice.message}
