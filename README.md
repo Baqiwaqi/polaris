@@ -1,6 +1,6 @@
 # Polaris
 
-Map software features, show how they connect, and record design decisions. Polaris runs offline on the desktop and in your browser. Save each map as JSON.
+Map software features and show how they work together. Polaris runs offline on the desktop and in your browser. Save a project as JSON, export the map as a PNG or share the design as Markdown.
 
 ![CRM map showing how Quotes connects to Customers, Products, Invoices and Email](docs/crm-map.png)
 
@@ -20,32 +20,67 @@ Open the local URL printed by Vite. Run `pnpm dev:desktop` to open the same edit
 - **Browser** — Run `pnpm build:web` and open `apps/web/dist/polaris.html` directly. You can copy that one file to another computer.
 - **Desktop** — Run `pnpm package:desktop` and open Polaris in `apps/desktop/release/`. Keep the whole folder for your operating system and CPU together. It includes Electron and the editor, so it starts without a server or a separate Node.js installation.
 
-Use Back and Forward to switch between views. You can also open a view directly with `#/map`, `#/list`, or `#/questions` after the file name. The URL identifies the view only. Save your project as JSON before reloading or closing the tab.
+## Open a project
 
-### Choose where projects are saved
+The start screen lists saved projects and examples. Choose **Open JSON** to browse for a file or **New project** to start with an empty map. Click the project name in the editor to switch between open projects.
 
-Click the project name and open **Settings → Storage**. The desktop app saves new projects in the **Polaris** folder inside Documents. Use **Change folder** to pick another location or **Open folder** to see your files. In a supported browser, use **Choose folder** once. The browser may ask you to renew access later.
-
-**Save** names a new JSON file after your project, adding a number if the name is taken. Existing projects keep their file when you change the default folder. Use **Save as…** to choose a different file. Turn on **Auto-save** to save changes to open projects after a one-second pause. It starts off.
-
-Older projects still open. Saving or exporting a project omits component names, interfaces, implementation notes and source paths. To keep the original file, use **Save as…** before editing.
+Use **Mind map** to explore links and **List** to read descriptions or filter by module. In the browser, `#/map` and `#/list` select the view. The URL contains no project data.
 
 ## Decide when to invoice
 
-1. In the [CRM example](examples/crm.json), click **Quotes** and open the question about invoicing.
-2. Enter “Invoice after delivery. If billing is offline, retry later.” Check **Make this link loose** and click **Record decision**.
-3. Click the dashed line to **Invoices**. Change the label to `after delivery`, clear the old note, and click **Apply**.
+Open [CRM platform](examples/crm.json) under **Examples**. In this design, approving a quote creates a draft invoice. To show that invoicing can wait until delivery, edit the existing link.
 
-## Find a feature
+1. In **Mind map**, select **Quotes**, press **L** and select **Invoices**. Polaris opens **Edit link**.
+2. Choose **Loose** and change **Link label** from `on approval` to `after delivery`.
+3. Replace the note with “Create a draft invoice after delivery.” Click **Apply**.
 
-Choose [Polaris](examples/polaris.json) from the project menu. Press **Ctrl K** or **⌘ K**, search for `storage` and select **JSON files**. Search matches feature names, modules, descriptions and tags.
+The line from **Quotes** to **Invoices** is now dashed. Click the line to edit the link again.
 
 ## Map your own project
 
-Choose **New project** from the project menu. Use **+ Feature** to add each feature. The module appears under its name on the map and lets you filter the List. Press Enter or type a comma to add a tag.
+1. Choose **New project**, enter a name and click **Create project**.
+2. Press **N** or click **+ Feature**. Enter a name and a module, then click **Add feature**. Repeat for a second feature.
+3. Select the starting feature, press **L** and select the destination. You can also click the chain icon in the bottom toolbar and pick both features in order.
+4. Choose **Direct** if both steps must finish together or **Loose** if the next step can wait. Enter a label and click **Link**.
+5. Click **Save** before reloading or closing Polaris.
 
-To link two features, select the chain icon in the bottom toolbar. Click the starting feature, then the destination. Choose **Direct** if both steps must finish together or **Loose** if the next step can wait. Click **Link**.
+In **List**, **L** opens the link form with the selected feature in **From**. Choose the destination in **To**.
 
-**Save before closing the tab.** If the file changes on disk, use **Save as…** to keep your edits in a copy, then reopen the original with **Open JSON**.
+## Find a feature
+
+Open the [Polaris example](examples/polaris.json). Press **Ctrl+K** or **⌘+K**, search for `storage` and select **JSON files** to see it on the map.
+
+Search matches feature names, modules, descriptions and tags. In the feature editor, press **Enter** or type a comma to add a tag.
+
+## Keyboard shortcuts
+
+Use **⌘** in place of **Ctrl** on macOS. **N** and **L** work in both views when no menu or dialog is open and you're outside a text field or dropdown.
+
+| Action                    | Shortcut                       |
+| ------------------------- | ------------------------------ |
+| Add a feature             | **N**                          |
+| Link features             | **L**                          |
+| Stop linking on the map   | **Esc**                        |
+| Open a JSON file          | **Ctrl+O**                     |
+| Save the project          | **Ctrl+S**                     |
+| Save as a separate file   | **Ctrl+Shift+S**               |
+| Find a feature            | **Ctrl+K**                     |
+| Undo or redo a change     | **Ctrl+Z** or **Ctrl+Shift+Z** |
+| Fit the map to the screen | **0**                          |
+
+## Choose where projects are saved
+
+Open **Settings** from the start screen or the project menu. Under **Storage**, choose a default folder for new projects.
+
+- **Desktop** — Polaris uses the **Polaris** folder inside Documents by default. Click **Change folder** to pick another location or **Open folder** to see your files.
+- **Browser** — Click **Choose folder** if available. The browser may ask you to renew access later. Without a default folder, **Save** opens a file picker or downloads a JSON copy.
+
+Polaris adds instructions for coding agents to the default folder. It creates `AGENTS.md`, `CLAUDE.md` and the `polaris-design` skill if they are missing. Existing instructions stay unchanged.
+
+In the default folder, **Save** names new JSON files after the project and adds a number if the name is taken. Changing the default folder leaves existing projects in place. **Auto-save** is off by default. Turn it on to save changes to all open projects after a one-second pause.
+
+If another app changes the file, use **Save as…** to keep your edits in a copy. Use **Reload file** to discard your unsaved edits and load the version on disk.
+
+**Older projects** still open. Saving or exporting a project omits component names, interfaces, implementation notes and source paths. To keep the original file, use **Save as…** before editing.
 
 [Sample Markdown export](docs/crm-design.md) · [JSON schema](schemas/polaris.schema.json) · [Contributing](docs/CONTRIBUTING.md) · [MIT License](LICENSE)
